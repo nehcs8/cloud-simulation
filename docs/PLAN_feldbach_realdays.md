@@ -4,6 +4,8 @@ Goal: simulate real summer days over the WegenerNet Feldbach region (SE Styria) 
 (2.5 km AROME reanalysis), and check them against ARA now and WegenerNet stations later. Case: `cases/feldbach.py`
 (setup in CLAUDE.md, ARA access in `docs/PLAN_open_boundaries.md`). Compare a run with ARA:
 `scripts/compare_feldbach_ara.py RUN` → hourly table (`outputs/logs/compare_*.txt`) + profile figure (`outputs/plots/`).
+`scripts/compare_feldbach_wegenernet.py RUN [RUN …]` → near-surface θ, q_v, Rn vs WegenerNet 2 m and ARA (needs
+`data/wegenernet/WN_L2_BD_v7_UTM_TF1_UTC_<date>.nc`; `--info` prints the file's units/height attributes).
 Launchers: `outputs/logs/launch/fb*.sh`.
 
 ## Days (chosen 2026-11-17, `scripts/ara_screen_days.py` + `scripts/ara_pick_days.py`)

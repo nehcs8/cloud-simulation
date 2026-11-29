@@ -628,7 +628,8 @@ x and level); cloud condensation is not in it. Read with `scripts/compare_microp
   that inversion all day under 200 W/m²: the CBL sat on top of it (400–1300 m), the lowest 400 m stayed 3 K too cold, no afternoon Cu
   (`runs/20261117_2054_feldbach_720min_fb20140818`, `outputs/logs/compare_feldbach_fb20140818.txt`). Fixed: diffuse θ_l′ + θ₀; flat 32²
   test at 09 UTC mixed to the ground at 294.4 K vs ARA 294.1–294.6 (old: bottom 2.7 K too cold). `SGS_THETA0=False` reproduces old runs.
-  Compare real days with ARA: `scripts/compare_feldbach_ara.py RUN` (fluid-only means, hourly table + figure).
+  Compare real days with ARA: `scripts/compare_feldbach_ara.py RUN` (fluid-only means, hourly table + figure); near the
+  ground with WegenerNet: `scripts/compare_feldbach_wegenernet.py RUN [RUN …]` (θ, q_v, Rn; ARA's surface-file `t` looks like skin T).
 - **Warm rain (2026-10-19):** Kessler (qc > 0.5 g/kg) made rain within 60 s of the first cloud (0.4–0.65 km
   deep), and the legacy evaporation was 70–100× weaker than Klemp–Wilhelmson, so rain reached the ground
   undiminished and cold pools were ~0.2 K. Runs before this date used `RAIN_SCHEME="kessler"
