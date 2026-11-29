@@ -155,8 +155,10 @@ def main():
                         np.interp(Z, zm_asl, m["v"], left=np.nan, right=np.nan), ara["dom_v"][i], bm, ba))
     txt = "\n".join(lines)
     print(txt)
-    tag = os.path.basename(a.run.rstrip("/")).split("_")[-1]
+    # the run's full TAG (everything after "<date>_<time>_feldbach_<N>min_"), so fb7_20140818 and fb6_20140818_ef06 differ
+    tag = re.sub(r"^\d{8}_\d{4}_feldbach_\d+min_?", "", os.path.basename(a.run.rstrip("/"))) or "notag"
     os.makedirs("outputs/logs", exist_ok=True)
+    os.makedirs("outputs/plots", exist_ok=True)
     open(f"outputs/logs/compare_feldbach_{tag}.txt", "w").write(txt + "\n")
 
     import matplotlib

@@ -182,6 +182,20 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    lowest 500 m it is −0.25 K/h, +0.15 g/kg/h over 08–16 UTC, i.e. it would help the dry bias but deepen the cold one).
    Rough budget: closing 1 K and 1 g/kg over a 1.5 km BL in 8 h needs ~+60 W/m² SHF and ~+150 W/m² LHF, well above the
    ~40 W/m² that RN_FRAC 0.9 → 1.0 adds, so RN_FRAC alone is not expected to close the gap.
+   **fb7 flat results (2014-08-18, BL 0.1–1 km, 11–16 UTC, model − ARA):**
+   | run | θ [K] | q_v [g/kg] | BLH 14 UTC (ARA 1427 / A_blh 1292) | low cover 14 / 16 / 17 UTC (ARA lcc 23 / 44 / 7 %) |
+   |---|---|---|---|---|
+   | fb6 (RN 0.9, EF 0.6) | −0.9…−1.3 | −0.6…−1.2 | 1577 | 19 / 20 / 20 |
+   | `fb7f_rn10` (RN 1.0, EF 0.6) | −0.4…−0.7 | −0.3…−1.4 | 1727 | 13 / 22 / 17 |
+   | `fb7f_rn10_ef07` (RN 1.0, EF 0.7) | −1.5…−1.9 | ≈ 0 (−0.4…+0.6) | 1427 | 14 / 48 / 72 (deck) |
+   | `fb7f_rn10_advbl` (RN 1.0, EF 0.6, advection at all heights) | −1.1…−1.6 | +0.2…+0.9 | 1377 | 16 / 100 / 87 (deck) |
+   No surface setting gets both θ and q: the model would need more SHF *and* more LHF than RN_FRAC 1.0 allows. The model's
+   BL q stops rising at ~8.3 g/kg from 11 UTC (entrainment drying balances the surface input) while ARA's keeps rising to 9.6.
+   In every variant, θ at 1–3 km drifts the same way (−0.2 K at 09 UTC → −1.0…−1.3 K at 16–17 UTC), whatever the surface
+   does. The cold bias above the BL (BL top 1.4–1.8 km, nudging full only above BL top + 800 m) is entrained into the BL, so
+   part of the BL cold bias comes from aloft, not from the surface. Next: look at the profiles (where between 1 and 3 km the
+   cold builds up, and ARA's w and advection there) before touching EF again. The ARA extraction has no turbulent
+   fluxes, so SHF/LHF themselves can only come from WegenerNet or a land-surface model (step 3).
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
    from WegenerNet (station T, q, wind, radiation, soil moisture) or a simple land-surface model — the plan from the start.
