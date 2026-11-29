@@ -191,10 +191,14 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    | `fb7f_rn10_advbl` (RN 1.0, EF 0.6, advection at all heights) | −1.1…−1.6 | +0.2…+0.9 | 1377 | 16 / 100 / 87 (deck) |
    No surface setting gets both θ and q: the model would need more SHF *and* more LHF than RN_FRAC 1.0 allows. The model's
    BL q stops rising at ~8.3 g/kg from 11 UTC (entrainment drying balances the surface input) while ARA's keeps rising to 9.6.
-   In every variant, θ at 1–3 km drifts the same way (−0.2 K at 09 UTC → −1.0…−1.3 K at 16–17 UTC), whatever the surface
-   does. The cold bias above the BL (BL top 1.4–1.8 km, nudging full only above BL top + 800 m) is entrained into the BL, so
-   part of the BL cold bias comes from aloft, not from the surface. Next: look at the profiles (where between 1 and 3 km the
-   cold builds up, and ARA's w and advection there) before touching EF again. The ARA extraction has no turbulent
+   **Profiles (`fb7f_rn10`, 2026-11-29):** the "1–3 km" cold is not in the free troposphere: above 2 km AGL the model stays
+   within 0.1–0.5 K of ARA until 16 UTC. The bias sits at 1.0–2.0 km AGL (−1.0…−1.9 K from 12 UTC), the layer that is mixed
+   BL in the model (BL top ~1.75 km) but ARA's stably stratified upper BL / entrainment zone. ARA's afternoon profile is not
+   well mixed (16 UTC: θ rises 298.9 → 300.6 K from 0.2 to 1.6 km AGL), maybe its BL scheme or the averaging over terrain at
+   fixed a.s.l. heights. So the comparison above the surface layer mostly tests BL *shape and depth*, which we can't check
+   with ARA alone. ARA's own warming above 2.5 km (+0.3–0.45 K/h) is matched by w_box50 subsidence plus box advection
+   (+0.1–0.3 and 0–0.3 K/h). Next: check the near-surface part against WegenerNet (station T/RH, 5-min, on the server) for
+   model and ARA, and look for a sounding (Graz?) that shows the real BL profile. The ARA extraction has no turbulent
    fluxes, so SHF/LHF themselves can only come from WegenerNet or a land-surface model (step 3).
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
