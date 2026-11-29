@@ -215,7 +215,7 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
      8.5–10.2. Even allowing ~1–1.5 g/kg for the 2 m vs 25 m surface-layer gradient, the model's BL is 1.5–2.5 g/kg too dry
      from midday, and ARA ~1 g/kg. Where the model diverges is when the BL deepens past ~600 m (entrainment drying wins).
    - Reading: no surface setting can close the q gap without cooling, and the total flux can't go up. What is left: the
-     BL entrains too much dry air (too deep: 1.7 km vs ARA 1.3–1.4 km and WN-era ceilometer unknown), or moist advection in
+     BL entrains too much dry air (too deep: 1.7 km vs ARA 1.3–1.4 km; no observed BL depth yet), or moist advection in
      the lowest few hundred m (ARA +0.15 g/kg/h, but advbl brought back the deck). To compare like with like, the model
      needs a 2 m T/q diagnostic (Monin–Obukhov from its own fluxes and u*) instead of the 25 m level.
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
