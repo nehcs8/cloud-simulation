@@ -50,6 +50,10 @@ Rules:
 - Hot loops run as numba kernels (`kernels.py`, `cfg.USE_NUMBA = True`) on 4 threads — one per
   physical core; hyperthreads make them slower. Override with `NUMBA_NUM_THREADS`. The first run
   after editing `kernels.py` spends ~1 min compiling (cached in `__pycache__` afterwards).
+- WEGC compute server (since 2026-11-29): wegc203106, 64 logical CPUs = 32 physical cores (EPYC 9354), 512 GB; work in
+  `~/cloud-simulation` (local disk), finished runs → `/data/reloclim/sic/`. Use nohup/tmux (no `systemd-run --user` assumed).
+  Thread scaling of the 3-D Feldbach setup: `outputs/logs/launch/scaling_feldbach.sh` → `outputs/logs/scaling_<host>.txt`
+  (local i7: 2 threads, CPU shared, 4.3 s/step). Set `OMP_NUM_THREADS`/`OPENBLAS_NUM_THREADS` with `NUMBA_NUM_THREADS` there.
 - If VTK/pyvista fails with `X_GLXCreateContext BadValue` (e.g. NVIDIA driver/library version
   mismatch after an update, fixed by a reboot), render headless on the CPU with
   `VTK_DEFAULT_OPENGL_WINDOW=vtkEGLRenderWindow`.

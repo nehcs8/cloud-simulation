@@ -18,6 +18,24 @@ Launchers: `outputs/logs/launch/fb*.sh`.
 
 Extract a day with `scripts/ara_extract_day.py DATE --hours 4 18` (~6 GB of downloads per day, a few MB kept).
 
+## Observations on the WEGC server (wegc203106, found 2026-11-29)
+
+- **WegenerNet L2 gridded data** `/data/arsclisys/normal/wegnet/downloads/WN_L2_BD_v7_UTM_TF1_UTC_YYYY.zip` (2007–2023, 4.3 GB per
+  year, one NetCDF per day ~13 MB): 200 m UTM33N grid 110 × 75 (≈ our 110 × 80 domain), 5-min steps (288 per day). Gridded: `T_zTerrain`
+  (2 m T at the ground), `T_zAvgTerr`, `T_z300m`, `RH` [%], `Precip`, quality grids, area mean/sdev/min/max; near-surface lapse rates
+  (`lr_up`, `lr_down`, `Z_top`, `T_top`); single stations: `Rnet_RefStation`, `P_z300m_RefStation`, `Vspeed_z400m_SelStation`,
+  `Tsoil_AvgStations`. No soil moisture. Our two days extracted to `~/cloud-simulation/data/wegenernet/` on the server
+  (`unzip -j ZIP 'WN_L2_BD_v7_UTM_TF1_UTC_DATE.nc'`). Also `.../wegnet/netcdf/{v4,v8.2_old_dimensions,wind}`, CALMET wind fields in `downloads`.
+- `/data/reloclim/normal/ARA/wegnet/WN_hour_20120101-20211231_remapped.nc` (owner het): WegenerNet hourly 2 m T and precipitation remapped
+  onto the 10 × 12 ARA cells — for ARA-vs-WegenerNet, not ARA itself.
+- **HRLDAS** (Noah-MP, owner ars) `/data/users/ars/HRLDAS/`: only soil moisture kept — `HRLDAS_data_at_WegNet/SM_Station*` (12 stations,
+  2006–2015), `Mainrun_HRLDAS_AUT_1km_20040101-20190430/SM_1km_YYYY.nc` (+ 3 km), `HRLDAS_E-AUT_eBOD_1km_20041001-20151231`,
+  `HRLDAS_AUT_eBOD_1km_20160101-20181231`. No surface fluxes found; 2019-06-29 not covered. Ask ars before using; ask whether the
+  HFX/LH output survives somewhere. Mainrun has `SM_3km_2019.nc` but ends 2019-04-30. `/data/users/ars/HRLDAS/data` = HRLDAS inputs
+  (ERA5, INCA, WRF_input, scripts) — INCA (GeoSphere 1 km hourly analysis incl. global radiation) is an independent radiation check.
+- Use: 2 m T / RH every 5 min to validate the lowest model levels (both days); `Rnet_RefStation` to check ARA's R_n; soil moisture →
+  EF per day (fallback if no HRLDAS fluxes), later a land-surface scheme.
+
 ## Current standard setup (since `fb20140818c`, 2026-11-20)
 
 110×80 at 200 m on GLO-30 terrain, open BCs + full-size precursor, 05–17 UTC, plus:
