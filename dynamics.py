@@ -264,6 +264,8 @@ def _smag_K(s: State, g: Grid):
 
     if _numba():
         K_M = kernels.smag_KM(UC, VC, WC, s.w, g.z, dx, dy, g.dz_face, cfg.CS, kb)
+        if cfg.SGS_STABILITY:
+            K_M = _stability_correct(K_M, s, g, kb)
         return K_M, K_M / cfg.PR_T
 
     X, Y = slice(H, H + nx), slice(H, H + ny)
@@ -305,8 +307,28 @@ def _smag_K(s: State, g: Grid):
     K_M   = (cfg.CS * Delta)**2 * np.sqrt(np.maximum(S2, 0.0))
     if g.terrain is not None:
         K_M[np.arange(g.nz)[np.newaxis, np.newaxis, :] < kb[:, :, np.newaxis]] = 0.0
+    if cfg.SGS_STABILITY:
+        K_M = _stability_correct(K_M, s, g, kb)
     K_H   = K_M / cfg.PR_T
     return K_M, K_H
+
+
+def _stability_correct(K_M, s: State, g: Grid, kb):
+    """Lilly (1962) stability correction (SGS_STABILITY, 2026-11-19): K_M ← K_M √(1 − Ri/Pr_t), 0 for Ri ≥ Pr_t, with
+    Ri = N²/|S|², N² = g/θ_v ∂θ_v/∂z of the full θ_v = (θ₀ + θ′)(1 + 0.61 q_v − q_c) (dry N², also in cloud) and |S| from
+    K_M = (C_s Δ)²|S|. ∂θ_v/∂z one-sided upward at each column's first fluid cell; unstable or neutral → unchanged."""
+    thv = (s.theta + s.theta0[np.newaxis, np.newaxis, :]) * (1.0 + 0.61 * s.qv - s.qc)
+    dthv = np.gradient(thv, g.z, axis=2)
+    if g.terrain is not None:
+        I, J = np.meshgrid(np.arange(g.nx), np.arange(g.ny), indexing='ij')
+        top = kb < g.nz - 1
+        I, J, k0 = I[top], J[top], kb[top]
+        dthv[I, J, k0] = (thv[I, J, k0 + 1] - thv[I, J, k0]) / (g.z[k0 + 1] - g.z[k0])
+    N2 = 9.81 / thv * dthv
+    Delta2 = (cfg.CS ** 2) * (g.dx * g.dy * g.dz_face[np.newaxis, np.newaxis, :]) ** (2.0 / 3.0)
+    S2 = (K_M / Delta2) ** 2
+    ri = N2 / np.maximum(S2, 1e-12)
+    return K_M * np.sqrt(np.clip(1.0 - ri / cfg.PR_T, 0.0, 1.0))
 
 
 # ══ Variable-K diffusion (for cell-centered fields) ══════════════════════════
@@ -520,7 +542,10 @@ def compute_tendencies(s: State, g: Grid) -> dict:
                 + _kdiff_y(P, P_KH, dy)
                 + _kdiff_z(P[X, Y], K_H, dz_f, dz_c, rho0_c, rho0_w))
 
-    tend_theta_l += diff_s(P_thl)
+    # SGS flux of the full θ_l = θ_l′ + θ₀(z): θ₀ is horizontally uniform, so only the vertical part (−K_H dθ₀/dz) adds.
+    # Before 2026-11-18 only θ_l′ was diffused (SGS_THETA0=False reproduces that): harmless for a neutral θ₀ near the
+    # ground, but a real morning sounding's surface inversion in θ₀ was then never mixed by the SGS (feldbach 2014-08-18).
+    tend_theta_l += diff_s(P_thl + s.theta0[np.newaxis, np.newaxis, :] if cfg.SGS_THETA0 else P_thl)
     tend_qt      += diff_s(P_qt)
     tend_qr      += diff_s(P_qr)
     if graupel:
@@ -589,7 +614,7 @@ def compute_tendencies(s: State, g: Grid) -> dict:
     if cfg.ENABLE_CORIOLIS:
         # v at u-faces: (nx+1, ny, nz)
         v_at_u = s.v_at_u_faces()
-        tend_u += cfg.CORIOLIS_F * (v_at_u - cfg.V_GEO)
+        tend_u += cfg.CORIOLIS_F * (v_at_u - s.v_g[np.newaxis, np.newaxis, :])
 
         # u at v-faces: (nx, ny+1, nz)
         u_at_v = s.u_at_v_faces()

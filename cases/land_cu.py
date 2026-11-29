@@ -112,7 +112,7 @@ def theta_profile(z: np.ndarray) -> np.ndarray:
 
 def exner_profile(theta0: np.ndarray, z: np.ndarray) -> np.ndarray:
     """Hydrostatic π₀(z), integrated exactly as in State._build_reference / State._pi0."""
-    pi0 = np.ones(len(z))
+    pi0 = np.full(len(z), cfg.PI0_SURF)
     for k in range(1, len(z)):
         dz = z[k] - z[k - 1]
         theta_mid = 0.5 * (theta0[k] + theta0[k - 1])

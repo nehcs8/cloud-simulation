@@ -40,7 +40,7 @@ def references(s) -> dict:
     """Reference (nz,) profiles of the prognostic fields (θ, q_v, q_c also for the relaxation zone)."""
     nz = s.theta_l.shape[2]
     ref = dict(theta_l=np.zeros(nz), qt=np.asarray(s.qv0, dtype=float), qr=np.zeros(nz), qg=np.zeros(nz), nr=np.zeros(nz),
-               u=np.asarray(s.u_g, dtype=float), v=np.full(nz, cfg.V_GEO),
+               u=np.asarray(s.u_g, dtype=float), v=np.asarray(s.v_g, dtype=float),
                theta=np.zeros(nz), qv=np.asarray(s.qv0, dtype=float))
     if getattr(s, 'open_ref', None) is not None:
         ref.update(s.open_ref)
@@ -134,7 +134,7 @@ def radiation_tendency(tend_u: np.ndarray, tend_v: np.ndarray, s, g) -> None:
                 tend_u[f] += inflow * _pert_relax(pre.at('u', [f], J)[0], u[f])
     if open_y():
         v = s.v
-        ref = cfg.V_GEO
+        ref = s.v_g[np.newaxis, :]
         relax_s = (ref - v[:, 0]) / tau if tau > 0 else 0.0
         relax_n = (ref - v[:, -1]) / tau if tau > 0 else 0.0
         cs = np.minimum(v[:, 0] - c, 0.0)

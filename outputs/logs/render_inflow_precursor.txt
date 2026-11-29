@@ -1,0 +1,8 @@
+Open lateral boundaries (x True, y False): no wrap-around of shadows/smoothing
+Rendering 181 frames (iso, smooth=0.0, levels 31–124) → cloud_gifs/20261027_single_cu_real_flat_inflow_precursor_0-180min.gif
+Saved cloud_gifs/20261027_single_cu_real_flat_inflow_precursor_0-180min.gif: 181 frames in 22 s
+[rawvideo @ 0x258dcf80] Stream #0: not enough frames to estimate rate; consider increasing probesize
+/home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/venv/bin/python3 /home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/scripts/visualize/render_clouds.py runs/20261027_1926_single_cu_congestus_180min_inflow_precursor --out cloud_gifs/20261027_single_cu_real_flat_inflow_precursor_0-180min.gif --jobs 4 --fps 3 --smooth 0 --zexp 1.0
+cloud_gifs/20261027_single_cu_real_flat_inflow_precursor_0-180min.gif: 181 frames for 181 snapshots
+cloud_gifs/20261027_single_cu_real_flat_inflow_precursor_0-180min.gif: 181 frames at 3 fps → cloud_gifs/20261027_single_cu_real_flat_inflow_precursor_0-180min.mp4 (6.2 MB)
+thinned: removed 144 snapshots, kept 37 (every 300 s)

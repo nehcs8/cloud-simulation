@@ -1,0 +1,12 @@
+test_radiation_off_is_noop: ok
+  Ac 4.0–4.5 km, 0.3 g/kg: top -3.11 K/h, base +2.33 K/h, levels [ 2.33  0.34 -0.04 -0.56 -3.11]
+test_altocumulus_slab: ok
+  Ci 9.1–10.1 km, 0.03 g/kg: top -2.24 K/day, base +10.21 K/day
+test_cirrus_slab: ok
+  ice fall (numba=True): mass 1.000000 of initial, centroid falls at 0.52 m/s
+  ice fall (numba=False): mass 1.000000 of initial, centroid falls at 0.52 m/s
+test_ice_sedimentation: ok
+test_liquid_does_not_fall: ok
+  turb RH at 4150 m: mean 0.920, std 0.040, max 0.980
+  turb RH at 9150 m: mean 0.880, std 0.040, max 0.961
+test_turb_initial_state: ok

@@ -1,0 +1,7 @@
+Open lateral boundaries (x True, y True): no wrap-around of shadows/smoothing
+Rendering 361 frames (iso, smooth=0.0, levels 11–106) → cloud_gifs/20261105_ld2_M3_trough128_lw_icefall_0-360min.mp4
+[rawvideo @ 0x2b085f80] Stream #0: not enough frames to estimate rate; consider increasing probesize
+Saved cloud_gifs/20261105_ld2_M3_trough128_lw_icefall_0-360min.mp4: 361 frames in 104 s
+/home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/venv/bin/python3 /home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/scripts/visualize/render_clouds.py /home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/runs/20261105_1943_layered_day_trough_360min_ld2M3 --out cloud_gifs/20261105_ld2_M3_trough128_lw_icefall_0-360min.mp4 --jobs 2 --fps 3 --smooth 0 --zexp 1.0
+cloud_gifs/20261105_ld2_M3_trough128_lw_icefall_0-360min.mp4: 361 frames for 361 snapshots (14.6 MB)
+thinned: removed 288 snapshots, kept 73 (every 300 s)

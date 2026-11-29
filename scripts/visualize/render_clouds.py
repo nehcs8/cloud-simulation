@@ -105,7 +105,7 @@ def _reference(run_dir: str, z: np.ndarray, eff: dict) -> dict:
             print("No profiles.npz (run not finished?): ice drawn as liquid")
         return dict(ice=False, rho0=1.2 * np.exp(-z / 8500.0))
     theta0 = np.load(prof)["theta"][0] - np.load(snap0)["prof_theta"]
-    pi0 = np.ones_like(z)
+    pi0 = np.full_like(z, float(eff.get("PI0_SURF", 1.0)))
     for k in range(1, len(z)):
         pi0[k] = pi0[k - 1] - G * (z[k] - z[k - 1]) / (CP * 0.5 * (theta0[k] + theta0[k - 1]))
     return dict(ice=ice, theta0=theta0, pi0=pi0, rho0=P00 * pi0 ** (CP / RD) / (RD * theta0 * pi0),
@@ -321,8 +321,13 @@ def render_frame(path: str, k_range: tuple[int, int], zexp: float, mode: str,
 
 
 def _terrain_nodes(eff: str, nx: int, ny: int, dx: float, dy: float) -> np.ndarray | None:
-    """Ground height (nx+1, ny+1) at the cell corners from the run's TERRAIN_* settings
-    (analytic shapes centred in the domain, as terrain.py builds them); None for flat or unknown."""
+    """Ground height (nx+1, ny+1) at the cell corners: from the run's terrain.npz (cell-centre h, saved since
+    2026-11-17; needed for DEM terrain), else from the TERRAIN_* settings (analytic shapes centred in the domain,
+    as terrain.py builds them); None for flat or unknown."""
+    tz = os.path.join(os.path.dirname(eff), "terrain.npz")
+    if os.path.exists(tz):
+        h = np.pad(np.load(tz)["h"], 1, mode="edge")
+        return 0.25 * (h[:-1, :-1] + h[1:, :-1] + h[:-1, 1:] + h[1:, 1:])
     if not os.path.exists(eff):
         return None
     cfg = {}

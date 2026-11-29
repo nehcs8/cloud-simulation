@@ -23,7 +23,7 @@ from state import State
 from dynamics import compute_tendencies
 from pressure import project
 from microphysics import apply_microphysics
-from forcing import (apply_subsidence, apply_profile_nudging, apply_cold_pool, apply_sponge,
+from forcing import (ls_surface_fluxes, apply_subsidence, apply_profile_nudging, apply_cold_pool, apply_sponge,
                      apply_radiative_cooling, apply_large_scale_forcing,
                      apply_cloud_radiation)
 from surface_layer import apply_surface_layer  # Phase 1.5: M-O surface layer
@@ -102,6 +102,10 @@ def rk3_step(s: State, g: Grid, dt: float,
         ramp_factor = min(1.0, t / cfg.FLUX_RAMP_TIME) if cfg.FLUX_RAMP_TIME > 0 else 1.0
         shf_ramped = shf_map * ramp_factor
         lhf_ramped = lhf_map * ramp_factor
+        sfc = ls_surface_fluxes(g, t)              # real-day table: maps rescaled to SHF(t), LHF(t)
+        if sfc is not None:
+            shf_ramped = shf_ramped * (sfc[0] / cfg.SHF)
+            lhf_ramped = lhf_ramped * (sfc[1] / cfg.LHF)
         apply_surface_layer(s, g, dt, shf_ramped, lhf_ramped)
         s._update_conserved_variables()  # θ, qv → θ_l, qt
 

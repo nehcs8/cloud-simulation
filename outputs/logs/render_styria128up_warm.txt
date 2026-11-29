@@ -1,0 +1,3 @@
+Open lateral boundaries (x True, y True): no wrap-around of shadows/smoothing
+Rendering 37 frames (iso, smooth=0.0, levels 29–143) → cloud_gifs/20261022_single_cu_styria128up_warm_0-180min.gif
+Saved cloud_gifs/20261022_single_cu_styria128up_warm_0-180min.gif: 37 frames in 6 s

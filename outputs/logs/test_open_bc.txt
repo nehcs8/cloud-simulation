@@ -1,0 +1,7 @@
+ghosts: west 520 inflow faces → reference True; east 520 outflow faces → edge value True
+radiation: uniform reference flow → boundary tendency 0.0e+00; u bump at face nx−1 → east-face tendency +0.140 m/s² (> 0: bump propagates out)
+budget: Σρ₀·tend·dV -2.406273e+04, −boundary outflow -2.406273e+04 (rel diff 2.0e-17)
+relaxation: west inflow cells relaxed True, interior untouched True
+mean reference: default untouched True, |ref − expected| 0.0e+00 (θ K, q_v g/kg), θ_ref 0.615 K at 25 m → 0.0e+00 above Z2, ghosts use it True
+cell perturbations: off by default True, |θ′| ≤ amp and band filled True, only band below z_top True, constant per block True, waits one period True, then adds new True
+All open-boundary condition tests passed.

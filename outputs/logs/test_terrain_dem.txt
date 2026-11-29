@@ -1,0 +1,9 @@
+  plane: h_base 142.97 m (exact 143.00), relief 233.1 m
+  plane: max error inside the taper 0.000 m
+test_plane_orientation_and_edges: ok
+  bump: peak at (1100, -500) m (true 1000, −500), 645.3 m a.s.l.; smoothed 622.3
+test_cell_mean_and_smoothing: ok
+  outside the DEM: No DEM in /tmp/tmp9k8uk_xo/dem.tif covers lat 44.964–45.036, lon 9.924–10.076
+test_missing_coverage: ok
+  Feldbach 22 × 16 km at 100 m: base 254 m a.s.l., relief 232 m (top 486 m), mean 58 m, slope median 3.9°, 95 % 10.0°, max 19.4°
+test_feldbach_glo30: ok

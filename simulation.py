@@ -124,6 +124,9 @@ class Simulation:
         with open(os.path.join(OUTPUT_DIR, "effective_config.txt"), "w") as f:
             for name in sorted(n for n in dir(cfg) if n.isupper()):
                 f.write(f"{name} = {getattr(cfg, name)!r}\n")
+        if terrain is not None:   # exact ground for the renderer / analysis (DEM runs can't be rebuilt from config)
+            np.savez(os.path.join(OUTPUT_DIR, "terrain.npz"), h=terrain.h, ground=terrain.ground,
+                     k_sfc=terrain.k_sfc, h_base=getattr(terrain, 'h_base', 0.0))
 
         # Redirect stdout to both console and log file
         self._setup_logging()
@@ -209,8 +212,11 @@ class Simulation:
         elif cfg.TERRAIN_TYPE == "dem":
             if cfg.TERRAIN_FILE is None:
                 raise ValueError("TERRAIN_TYPE='dem' but TERRAIN_FILE is not set")
-            terrain = Terrain.from_dem_file(temp_grid, cfg.TERRAIN_FILE)
-            print(f"Loaded DEM from {cfg.TERRAIN_FILE}")
+            terrain = Terrain.from_dem_file(temp_grid, cfg.TERRAIN_FILE, cfg.TERRAIN_DEM_LAT, cfg.TERRAIN_DEM_LON,
+                                            smooth=cfg.TERRAIN_DEM_SMOOTH, relax_cells=cfg.OPEN_RELAX_WIDTH,
+                                            taper=cfg.TERRAIN_EDGE_TAPER)
+            print(f"Loaded DEM from {cfg.TERRAIN_FILE} at {cfg.TERRAIN_DEM_LAT:.3f} N, {cfg.TERRAIN_DEM_LON:.3f} E: "
+                  f"base {terrain.h_base:.0f} m a.s.l., relief {terrain.h.max():.0f} m")
 
         else:
             raise ValueError(

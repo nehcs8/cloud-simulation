@@ -233,11 +233,15 @@ def apply_subsidence(s: State, g: Grid, dt: float) -> None:
 def apply_radiative_cooling(s: State, g: Grid, dt: float) -> None:
     """
     Prescribed clear-sky radiative tendency on θ: RAD_COOLING [K/day] below RAD_Z_TOP,
-    tapering linearly to 0 at RAD_Z_ZERO. No-op when RAD_COOLING = 0.
+    tapering linearly to 0 at RAD_Z_ZERO. With RAD_Z_BOT0 set, also 0 below RAD_Z_BOT0, linear to full at RAD_Z_BOT1
+    (daytime: solar absorption by water vapour roughly cancels the longwave cooling in the moist lower troposphere).
+    No-op when RAD_COOLING = 0.
     """
     if cfg.RAD_COOLING == 0.0:
         return
     taper = np.clip((cfg.RAD_Z_ZERO - g.z) / (cfg.RAD_Z_ZERO - cfg.RAD_Z_TOP), 0.0, 1.0)
+    if cfg.RAD_Z_BOT0 is not None:
+        taper = taper * np.clip((g.z - cfg.RAD_Z_BOT0) / max(cfg.RAD_Z_BOT1 - cfg.RAD_Z_BOT0, 1e-9), 0.0, 1.0)
     s.theta += dt * (cfg.RAD_COOLING / 86400.0) * taper[np.newaxis, np.newaxis, :]
 
 
@@ -278,8 +282,12 @@ def apply_cloud_radiation(s: State, g: Grid, dt: float) -> None:
 _LS_CACHE = {}
 
 
+_LS_OPT = ('ug', 'vg', 'thl_ref', 'qt_ref', 'u_ref', 'v_ref')     # optional (nt, nz_tab) profiles of a real-day table
+
+
 def _ls_table(g: Grid):
-    """LS_FORCING on the model levels: (t (nt,), w, thl_adv, qt_adv (nt, nz)), cached per spec and grid."""
+    """LS_FORCING on the model levels: (t (nt,), w, thl_adv, qt_adv (nt, nz), optional profiles {key: (nt, nz)},
+    optional surface fluxes {shf, lhf: (nt,)}), cached per spec and grid."""
     spec = cfg.LS_FORCING
     key = (spec if isinstance(spec, str) else id(spec), g.nz, float(g.z[-1]))
     if key not in _LS_CACHE:
@@ -294,18 +302,101 @@ def _ls_table(g: Grid):
         on_z = lambda f: np.array([np.interp(g.z, zt, row) for row in np.atleast_2d(np.asarray(f, dtype=float))])
         nt = len(tab['t'])
         fields = [on_z(tab[k]) if k in tab else np.zeros((nt, g.nz)) for k in ('w', 'thl_adv', 'qt_adv')]
-        _LS_CACHE[key] = (np.asarray(tab['t'], dtype=float), *fields)
+        opt = {k: on_z(tab[k]) for k in _LS_OPT if k in tab}
+        sfc = {k: np.asarray(tab[k], dtype=float) for k in ('shf', 'lhf') if k in tab}
+        _LS_CACHE[key] = (np.asarray(tab['t'], dtype=float), *fields, opt, sfc)
     return _LS_CACHE[key]
+
+
+def _at_time(tt: np.ndarray, f: np.ndarray, t: float) -> np.ndarray:
+    """Row of f (nt, …) linearly interpolated to t; held constant beyond the ends of tt."""
+    if len(tt) == 1:
+        return f[0]
+    i = int(np.clip(np.searchsorted(tt, t) - 1, 0, len(tt) - 2))
+    a = float(np.clip((t - tt[i]) / (tt[i + 1] - tt[i]), 0.0, 1.0))
+    return (1.0 - a) * f[i] + a * f[i + 1]
 
 
 def large_scale_profiles(g: Grid, t: float):
     """w_ls [m/s], θ_l and q_t advective tendencies [K/s, kg/kg/s] on the model levels at time t."""
-    tt, *fields = _ls_table(g)
-    i = int(np.clip(np.searchsorted(tt, t) - 1, 0, max(len(tt) - 2, 0)))
-    if len(tt) == 1:
-        return tuple(f[0] for f in fields)
-    a = float(np.clip((t - tt[i]) / (tt[i + 1] - tt[i]), 0.0, 1.0))
-    return tuple((1.0 - a) * f[i] + a * f[i + 1] for f in fields)
+    tt, w, thl, qt, _, _ = _ls_table(g)
+    return tuple(_at_time(tt, f, t) for f in (w, thl, qt))
+
+
+def ls_surface_fluxes(g: Grid, t: float):
+    """(SHF, LHF) [W/m²] of the LS_FORCING table at time t, or None if the table has none (fluxes stay SHF / LHF)."""
+    if cfg.LS_FORCING is None:
+        return None
+    tt, *_, sfc = _ls_table(g)
+    if 'shf' not in sfc:
+        return None
+    return float(_at_time(tt, sfc['shf'], t)), float(_at_time(tt, sfc['lhf'], t))
+
+
+_T_NOW = {"t": None}    # model time of the last apply_large_scale_forcing call (read by apply_sponge)
+
+
+def diagnose_bl_top(s: State, g: Grid) -> float:
+    """
+    BL top [m above the model bottom] from the horizontal-mean θ_v (fluid cells only with terrain): parcel method, the
+    lowest level more than 100 m above the mean ground where θ_v exceeds the mean θ_v of the lowest 100 m + 0.5 K.
+    """
+    thv = (s.theta0[None, None, :] + s.theta) * (1.0 + 0.61 * s.qv - s.qc)
+    if g.terrain is None:
+        prof, ground = thv.mean(axis=(0, 1)), 0.0
+    else:
+        fluid = np.arange(g.nz)[None, None, :] >= g.terrain.k_sfc[:, :, None]
+        n = fluid.sum(axis=(0, 1))
+        prof = np.where(n > 0, (thv * fluid).sum(axis=(0, 1)) / np.maximum(n, 1), np.nan)
+        ground = float(np.mean(g.z[g.terrain.k_sfc]))
+    agl = g.z - ground
+    m0 = (agl >= -0.5 * g.dz_face[0]) & (agl <= 100.0) & np.isfinite(prof)
+    ref = np.nanmean(prof[m0]) if m0.any() else prof[np.nanargmin(np.abs(agl))]
+    k = np.nonzero((agl > 100.0) & (prof > ref + 0.5))[0]
+    return float(g.z[k[0]]) if len(k) else float(g.z[-1])
+
+
+def update_bl_top(s: State, g: Grid, dt: float) -> float:
+    """
+    Time-smoothed BL top [m above the model bottom] of state s: diagnose_bl_top relaxed with LS_NUDGE_BL_TAU, stored on
+    the state (s._ls_bl_top), so the main domain and the precursor keep their own. Call once per step. Before 2026-11-23
+    it was one module global (_BL_TOP) shared by both states and updated by each, i.e. a blend relaxed twice per step.
+    """
+    h = diagnose_bl_top(s, g)
+    prev = getattr(s, "_ls_bl_top", None)
+    s._ls_bl_top = h if prev is None else prev + (h - prev) * min(1.0, dt / cfg.LS_NUDGE_BL_TAU)
+    return s._ls_bl_top
+
+
+def _ramp(g: Grid, z0: float, z1: float) -> np.ndarray:
+    """0 below z0, sin² ramp to 1 at z1 (m above the model bottom)."""
+    x = np.clip((g.z - z0) / max(z1 - z0, 1e-9), 0.0, 1.0)
+    return np.sin(0.5 * np.pi * x) ** 2
+
+
+def _nudge_weight(g: Grid, bl_top: float = None) -> np.ndarray:
+    """
+    0 below z0, sin² ramp to 1 at z1 (m above the model bottom): free troposphere only.
+    Fixed z0, z1 = LS_NUDGE_Z0, LS_NUDGE_Z1; with LS_NUDGE_FOLLOW_BL (m) set and a BL top given (update_bl_top),
+    z0 = BL top + LS_NUDGE_FOLLOW_BL and z1 = z0 + LS_NUDGE_DEPTH, so the nudging tracks the inversion instead of
+    reaching into a deep afternoon BL or leaving a shallow morning one's lid free.
+    """
+    if cfg.LS_NUDGE_FOLLOW_BL is not None and bl_top is not None:
+        z0 = bl_top + cfg.LS_NUDGE_FOLLOW_BL
+        return _ramp(g, z0, z0 + cfg.LS_NUDGE_DEPTH)
+    return _ramp(g, cfg.LS_NUDGE_Z0, cfg.LS_NUDGE_Z1)
+
+
+def _adv_weight(g: Grid, bl_top: float = None) -> np.ndarray:
+    """
+    Weight of the horizontal-advection tendencies (2026-11-23): 1 without LS_ADV_FOLLOW_BL; with it, 0 below BL top +
+    LS_ADV_FOLLOW_BL, sin² ramp to 1 over LS_ADV_DEPTH. Multiplies any fixed ramp the table already has (feldbach:
+    FB_ADV_Z0 → Z1), so advection never acts inside the BL or its entrainment zone, however deep the BL grows.
+    """
+    if cfg.LS_ADV_FOLLOW_BL is None or bl_top is None:
+        return np.ones(g.nz)
+    z0 = bl_top + cfg.LS_ADV_FOLLOW_BL
+    return _ramp(g, z0, z0 + cfg.LS_ADV_DEPTH)
 
 
 def _upwind_mean_gradient(phi: np.ndarray, w: np.ndarray, g: Grid) -> np.ndarray:
@@ -330,13 +421,37 @@ def apply_large_scale_forcing(s: State, g: Grid, dt: float, t: float) -> None:
     """
     if cfg.LS_FORCING is None:
         return
+    _T_NOW["t"] = t
     w, thl_adv, qt_adv = large_scale_profiles(g, t)
+    bl_top = None
+    if cfg.LS_NUDGE_FOLLOW_BL is not None or cfg.LS_ADV_FOLLOW_BL is not None:
+        bl_top = update_bl_top(s, g, dt)
+    if cfg.LS_ADV_FOLLOW_BL is not None:
+        wa = _adv_weight(g, bl_top)
+        thl_adv, qt_adv = thl_adv * wa, qt_adv * wa
     thl_bar = s.theta0 + s.theta_l.mean(axis=(0, 1))
     qw_bar = (s.qv + s.qc).mean(axis=(0, 1))
     dthl = -w * _upwind_mean_gradient(thl_bar, w, g) + thl_adv
     dqt = -w * _upwind_mean_gradient(qw_bar, w, g) + qt_adv
     s.theta_l += dt * dthl[np.newaxis, np.newaxis, :]
     s.qt = np.maximum(s.qt + dt * dqt[np.newaxis, np.newaxis, :], 0.0)
+
+    # Real-day tables (optional keys): geostrophic wind u_g, v_g(z, t) updated in place (Coriolis, sponge, open
+    # boundaries and the precursor read s.u_g / s.v_g), and nudging of the horizontal means of θ_l, q_t, u, v toward
+    # *_ref with LS_NUDGE_TAU, weighted by _nudge_weight (free troposphere only; the boundary layer stays free)
+    tt, *_, opt, _ = _ls_table(g)
+    if 'ug' in opt:
+        s.u_g[:] = _at_time(tt, opt['ug'], t)
+        s.v_g[:] = _at_time(tt, opt['vg'], t)
+    if any(k in opt for k in ('thl_ref', 'qt_ref', 'u_ref', 'v_ref')):
+        a = (dt / cfg.LS_NUDGE_TAU) * _nudge_weight(g, bl_top)
+        if 'thl_ref' in opt:
+            s.theta_l += (a * (_at_time(tt, opt['thl_ref'], t) - s.theta0 - s.theta_l.mean(axis=(0, 1))))[None, None, :]
+        if 'qt_ref' in opt:
+            s.qt = np.maximum(s.qt + (a * (_at_time(tt, opt['qt_ref'], t) - s.qt.mean(axis=(0, 1))))[None, None, :], 0.0)
+        if 'u_ref' in opt:
+            s.u += (a * (_at_time(tt, opt['u_ref'], t) - s.u.mean(axis=(0, 1))))[None, None, :]
+            s.v += (a * (_at_time(tt, opt['v_ref'], t) - s.v.mean(axis=(0, 1))))[None, None, :]
     s._update_diagnostic_variables()
 
 
@@ -422,11 +537,20 @@ def apply_sponge(s: State, g: Grid, dt: float) -> None:
     # Relaxation factor: 1 - exp(-α*dt)
     relax = 1.0 - np.exp(-a3 * dt)
 
-    # Relax toward reference profiles
+    # Relax toward reference profiles: θ′ → 0 and q_v → q_v0, or (SPONGE_LS_REF and a real-day LS_FORCING table with
+    # thl_ref / qt_ref) toward that table's profiles at the current time, so the sponge follows the day's evolution
+    # (2026-11-19: relaxing to the 05 UTC profile held 12–14 km 5 K warmer than ARA, which cooled there)
+    th_ref, qv_ref = 0.0, s.qv0
+    if cfg.SPONGE_LS_REF and cfg.LS_FORCING is not None and _T_NOW["t"] is not None:
+        tt, *_, opt, _ = _ls_table(g)
+        if 'thl_ref' in opt:
+            th_ref = (_at_time(tt, opt['thl_ref'], _T_NOW["t"]) - s.theta0)[np.newaxis, np.newaxis, :]
+        if 'qt_ref' in opt:
+            qv_ref = _at_time(tt, opt['qt_ref'], _T_NOW["t"])
     s.u     += (s.u_g[np.newaxis, np.newaxis, :] - s.u) * relax   # → u_g(z)
-    s.v     += (cfg.V_GEO - s.v) * relax         # → v_g
-    s.theta += (0.0 - s.theta) * relax           # → θ′ = 0
-    s.qv    += (s.qv0 - s.qv) * relax            # → qv0 (reference moisture profile)
+    s.v     += (s.v_g[np.newaxis, np.newaxis, :] - s.v) * relax   # → v_g(z)
+    s.theta += (th_ref - s.theta) * relax        # → θ′ = 0 (or the table's θ_l − θ₀)
+    s.qv    += (qv_ref - s.qv) * relax           # → qv0 (or the table's q_t)
     s.qc    += (0.0 - s.qc) * relax              # → 0 (no clouds in sponge)
     s.qr    += (0.0 - s.qr) * relax              # → 0 (no rain in sponge)
     s.qg    += (0.0 - s.qg) * relax              # → 0

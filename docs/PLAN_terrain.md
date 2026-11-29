@@ -128,7 +128,20 @@ terrain-following coordinates remain an option for that later.
    - Heated Gaussian hill, no wind: upslope flow and a single convergence zone over the summit; then the
      congestus case triggered by the hill instead of the hot spot (compare cloud-base fragmentation with
      the hot-spot runs).
-5. **Real terrain.** `from_dem_file`: read a GeoTIFF (rasterio) for the WegenerNet Feldbach region,
+5. **Real terrain [started 2026-11-17].** `Terrain.from_dem_file` (`"TERRAIN_TYPE='dem'"`): Copernicus GLO-30 tiles
+   (`data/dem/copernicus_glo30/`, not in git; the 4 tiles N46–47 E015–016 cover Feldbach, from
+   `https://copernicus-dem-30m.s3.amazonaws.com/<name>/<name>.tif`), domain centred on `TERRAIN_DEM_LAT/LON` (default
+   46.95 N 15.90 E), area mean per cell, Gaussian smoothing `TERRAIN_DEM_SMOOTH` cells, height relative to the domain
+   minimum (`h_base`), 0 over the relaxation zone and a sin² ramp over `TERRAIN_EDGE_TAPER` (2 km) so the open
+   edges/precursor stay flat. The run folder gets `terrain.npz` (h, ground, k_sfc, h_base); the renderer draws it.
+   `tests/test_terrain_dem.py`. Feldbach 22 × 16 km at 100 m: base 254 m a.s.l., relief 232 m, slope median 4°, 95 % 10°.
+   Smoke tests (land_cu, 110 × 80 at 200 m, open + 32² precursor, U 5 m/s, 10–20 min; `runs/20261117_*_dem_*`):
+   stable, budget residual 0, but the staircase forces grid-scale w (one-column steps of 40 m over 200 m ≈ 1 m/s):
+   w at 460 m (≈ 300 m above the highest ground) std / max / power at < 3Δx — staircase, smooth 1: 0.13 / 0.90 / 31 %;
+   partial cells: 0.10 / 0.88 / 16 %; smooth 2: 0.10 / 0.67 / 21 %; both: 0.07 / 0.33 / 10 %; flat 0.01 / 0.05.
+   → DEM runs: `TERRAIN_DEM_SMOOTH` 2 (default) + `TERRAIN_PARTIAL_CELLS=True` (2× step cost at 200 m with 1 thread
+   each; not yet timed alone). Next: Feldbach case (real sounding/forcing, 100 m), see the WegenerNet plan.
+   Original plan: `from_dem_file`: read a GeoTIFF (rasterio) for the WegenerNet Feldbach region,
    crop, area-average to the grid, smooth (σ ≈ 1–2 Δx), set the lowest point to z = 0. Candidate DEM:
    Austria's 10 m digital terrain model (open government data; access and licence to be checked).
    Domain for the region at 100 m: ~220 × 160 cells (~1.4× the 160² runs).

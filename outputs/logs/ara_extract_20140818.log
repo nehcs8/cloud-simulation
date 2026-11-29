@@ -1,0 +1,17 @@
+2014-08-18 04 UTC: θ(1.5 km) 297.8 K, w_big(3 km) -0.7 cm/s, cloud max 0.000 g/kg
+2014-08-18 05 UTC: θ(1.5 km) 298.1 K, w_big(3 km) -2.1 cm/s, cloud max 0.000 g/kg
+2014-08-18 06 UTC: θ(1.5 km) 297.9 K, w_big(3 km) +0.3 cm/s, cloud max 0.000 g/kg
+2014-08-18 07 UTC: θ(1.5 km) 297.9 K, w_big(3 km) -0.4 cm/s, cloud max -0.000 g/kg
+2014-08-18 08 UTC: θ(1.5 km) 297.9 K, w_big(3 km) -0.8 cm/s, cloud max 0.000 g/kg
+2014-08-18 09 UTC: θ(1.5 km) 298.7 K, w_big(3 km) -0.6 cm/s, cloud max 0.000 g/kg
+2014-08-18 10 UTC: θ(1.5 km) 298.7 K, w_big(3 km) +1.0 cm/s, cloud max 0.000 g/kg
+2014-08-18 11 UTC: θ(1.5 km) 298.4 K, w_big(3 km) +1.2 cm/s, cloud max 0.003 g/kg
+2014-08-18 12 UTC: θ(1.5 km) 298.8 K, w_big(3 km) -0.5 cm/s, cloud max 0.000 g/kg
+2014-08-18 13 UTC: θ(1.5 km) 298.6 K, w_big(3 km) -1.3 cm/s, cloud max 0.004 g/kg
+2014-08-18 14 UTC: θ(1.5 km) 299.0 K, w_big(3 km) -2.4 cm/s, cloud max 0.006 g/kg
+  retry 1/5 ARA00_0000_00_hybrid_cf.nc: <urlopen error retrieval incomplete: got only 27885130 out of 232593490 bytes>
+2014-08-18 15 UTC: θ(1.5 km) 299.7 K, w_big(3 km) -2.1 cm/s, cloud max 0.026 g/kg
+2014-08-18 16 UTC: θ(1.5 km) 300.3 K, w_big(3 km) -3.3 cm/s, cloud max 0.024 g/kg
+2014-08-18 17 UTC: θ(1.5 km) 300.0 K, w_big(3 km) -0.2 cm/s, cloud max 0.000 g/kg
+2014-08-18 18 UTC: θ(1.5 km) 299.5 K, w_big(3 km) -1.5 cm/s, cloud max 0.000 g/kg
+saved data/ara/feldbach_20140818.npz: 15 hours; net radiation max 572 W/m², precip 0.0 mm

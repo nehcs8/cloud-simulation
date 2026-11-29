@@ -214,40 +214,91 @@ class Terrain:
 
         return cls(h, grid)
 
-    # ── Future: DEM loading ───────────────────────────────────────────────────
+    # ── Real terrain from a DEM ───────────────────────────────────────────────
 
     @classmethod
     def from_dem_file(
         cls,
         grid: Grid,
         dem_path: str,
-        smooth_sigma: float = 100.0,
+        lat0: float,
+        lon0: float,
+        smooth: float = 1.0,
+        relax_cells: int = 4,
+        taper: float = 2000.0,
     ) -> "Terrain":
         """
-        Load terrain from a DEM file (GeoTIFF or NetCDF).
+        Real terrain from a geographic (lat/lon) GeoTIFF DEM, e.g. Copernicus GLO-30.
 
-        **Not yet implemented** - placeholder for Phase 2b.
-
-        Will:
-          1. Load DEM using rasterio (GeoTIFF) or xarray (NetCDF)
-          2. Crop to domain extent
-          3. Regrid to model resolution using scipy.interpolate
-          4. Optionally smooth with Gaussian filter
-
-        Parameters:
-            grid: Grid instance
-            dem_path: Path to DEM file
-            smooth_sigma: Smoothing scale [m]. Set to 0 for no smoothing.
-
-        Returns:
-            Terrain instance
+        The domain (nx·dx × ny·dy) is centred on (lat0, lon0) on a local metric grid (x east, y north,
+        equirectangular — fine for domains up to ~100 km). Each cell gets the area mean of the DEM (bilinear
+        samples at ≤ 30 m inside the cell), then a Gaussian smoothing of `smooth` cells (0 = none). The edges
+        are made flat for the open boundaries / precursor: the height is relative to the domain minimum, held
+        at 0 over the `relax_cells` relaxation zone and raised to the full DEM over the next `taper` m (sin²).
+        `dem_path`: one GeoTIFF or a directory of tiles (every *.tif that overlaps the domain is merged).
+        The removed base height (m a.s.l.) is kept as `terrain.h_base`.
         """
-        raise NotImplementedError(
-            "DEM loading not yet implemented. Use synthetic terrain for now:\n"
-            "  - Terrain.from_gaussian_hill()\n"
-            "  - Terrain.from_sine_ridge()\n"
-            "  - Terrain.from_random_field()"
-        )
+        import glob
+        import math
+        import os
+        import rasterio
+        from rasterio.merge import merge
+        from scipy.interpolate import RegularGridInterpolator
+        from scipy.ndimage import gaussian_filter
+
+        r_earth = 6371000.0
+        lx, ly = grid.nx * grid.dx, grid.ny * grid.dy
+        coslat = math.cos(math.radians(lat0))
+        dlat = math.degrees(0.5 * ly / r_earth)
+        dlon = math.degrees(0.5 * lx / (r_earth * coslat))
+        w, e, s, n = lon0 - dlon, lon0 + dlon, lat0 - dlat, lat0 + dlat
+
+        paths = sorted(glob.glob(os.path.join(dem_path, '*.tif'))) if os.path.isdir(dem_path) else [dem_path]
+        srcs = []
+        for p in paths:
+            f = rasterio.open(p)
+            b = f.bounds
+            if b.left < e and b.right > w and b.bottom < n and b.top > s:
+                srcs.append(f)
+            else:
+                f.close()
+        if not srcs:
+            raise FileNotFoundError(f"No DEM in {dem_path} covers lat {s:.3f}–{n:.3f}, lon {w:.3f}–{e:.3f}")
+        try:
+            res = abs(srcs[0].res[0])
+            pad = 5 * res
+            arr, tr = merge(srcs, bounds=(w - pad, s - pad, e + pad, n + pad), nodata=np.nan)
+        finally:
+            for f in srcs:
+                f.close()
+        z = arr[0].astype(np.float64)
+        lons = tr.c + tr.a * (np.arange(z.shape[1]) + 0.5)
+        lats = tr.f + tr.e * (np.arange(z.shape[0]) + 0.5)        # descending
+        rows, cols = np.isfinite(z).any(axis=1), np.isfinite(z).any(axis=0)   # merge can leave an empty edge row
+        z, lats, lons = z[rows][:, cols], lats[rows], lons[cols]
+        if not np.isfinite(z).all() or lats.min() > s or lats.max() < n or lons.min() > w or lons.max() < e:
+            raise ValueError(f"DEM does not cover the domain ({(~np.isfinite(z)).sum()} empty pixels; missing tile?)")
+        interp = RegularGridInterpolator((lats[::-1], lons), z[::-1], bounds_error=False, fill_value=None)
+
+        # Area mean per cell: m × m bilinear samples at ≤ 30 m inside each cell
+        m = max(1, int(math.ceil(max(grid.dx, grid.dy) / 30.0)))
+        xs = ((np.arange(grid.nx * m) + 0.5) * grid.dx / m) - 0.5 * lx
+        ys = ((np.arange(grid.ny * m) + 0.5) * grid.dy / m) - 0.5 * ly
+        X, Y = np.meshgrid(xs, ys, indexing='ij')
+        q = np.stack([lat0 + np.degrees(Y / r_earth), lon0 + np.degrees(X / (r_earth * coslat))], axis=-1)
+        h = interp(q).reshape(grid.nx, m, grid.ny, m).mean(axis=(1, 3))
+        if smooth > 0:
+            h = gaussian_filter(h, smooth, mode='nearest')
+
+        # Flat edges: 0 in the relaxation zone, sin² ramp to the full height over `taper` m
+        def ramp(nc, d):
+            dist = (np.minimum(np.arange(nc), nc - 1 - np.arange(nc)) - relax_cells + 0.5) * d
+            return np.sin(0.5 * np.pi * np.clip(dist / max(taper, 1e-9), 0.0, 1.0)) ** 2
+        h_base = float(h.min())
+        h = (h - h_base) * ramp(grid.nx, grid.dx)[:, None] * ramp(grid.ny, grid.dy)[None, :]
+        t = cls(h, grid)
+        t.h_base, t.lat0, t.lon0 = h_base, lat0, lon0
+        return t
 
     # ── Utility methods ───────────────────────────────────────────────────────
 

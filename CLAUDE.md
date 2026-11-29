@@ -82,6 +82,10 @@ Rules:
   drag: 25 m levels pass (1.05–1.19× theory); 12.5 m gives the same, so finer levels are not the fix; a 100 m
   ridge is still 1.2–1.6× (see docs/PLAN_terrain.md, stage 4). Run with `"TERRAIN_TYPE='gaussian_hill'" TERRAIN_H_MAX=500.0
   TERRAIN_SIGMA=1500.0` (hill at the domain centre)
+  Real terrain (2026-11-17): `"TERRAIN_TYPE='dem'" TERRAIN_PARTIAL_CELLS=True` — Copernicus GLO-30 from `TERRAIN_FILE`
+  (`data/dem/copernicus_glo30/`, not in git), centred on `TERRAIN_DEM_LAT/LON` (Feldbach default), cell mean, smoothed
+  `TERRAIN_DEM_SMOOTH` 2 cells, flat (0) over the relaxation zone + `TERRAIN_EDGE_TAPER` ramp; run folder gets `terrain.npz`.
+  `tests/test_terrain_dem.py`; smoke results in docs/PLAN_terrain.md stage 5
 - `halo.py` — halo (ghost-cell, H = 2) padding for all horizontal stencils: `pad_c`, `pad_u`, `pad_v`
   gather with one index map per direction (periodic: wrap; open: zero-gradient placeholder until stage 3
   of `docs/PLAN_open_boundaries.md`). `dynamics.py` / `kernels.py` read neighbours only from padded
@@ -162,6 +166,11 @@ Rules:
   −w_ls ∂⟨·⟩/∂z (upwind) on θ_l′ and q_t from the current horizontal means of θ₀ + θ_l′ and q_v + q_c, then re-diagnoses
   θ, q_v, q_c (ascent saturates layers). Called after radiative cooling, so the precursor gets it too; water-budget column
   `apply_large_scale_forcing_pct`. Off (None) by default — every earlier run is unchanged.
+  Real-day keys: nudging of the means above the BL (`LS_NUDGE_*`; `LS_NUDGE_FOLLOW_BL` m: ramp starts at the smoothed diagnosed
+  BL top + that offset) and, since 2026-11-23, `LS_ADV_FOLLOW_BL` (m, default None): the horizontal-advection tendencies are 0 below the
+  same BL top + offset, sin² to full over `LS_ADV_DEPTH` 500 m (times any fixed ramp of the table). The smoothed BL top is kept per
+  state (`update_bl_top` → `s._ls_bl_top`); before 2026-11-23 it was one global shared by main domain and precursor (3-D Feldbach runs
+  until then used that blend for `LS_NUDGE_FOLLOW_BL`; flat periodic tests are unaffected).
   `apply_cloud_radiation` (2026-11-04, `"RAD_SCHEME='cloud_lw'"`, off by default): grey DYCOMS-II-type cloud LW on θ — per column,
   optical depth b = κ ρ₀ q_c Δz (κ 85 liquid / 50 ice by α(T)); a cell loses `RAD_F0` e^(−Q above)(1 − e^(−b)) and gains
   `RAD_F1_EPS` σ(T_sfc⁴ − T⁴) e^(−Q below)(1 − e^(−b)). Ac slab top −3 K/h, base +2 K/h; thin cirrus top −2 K/day, base +10 K/day
@@ -202,6 +211,22 @@ presets). Register it in `cases.CASES`; `Simulation`/`State` dispatch via `cases
   Full 128² precursor (2026-11-10, `runs/*_ld3P{1,2}`, 157 wall-min/h side by side): tiling gone (shift corr ≈ 0), but less mid/high
   cloud than the tiled runs because an open-domain mean-w mode (−2…−5 cm/s subsidence at 3–10 km, +0.13 K vs the precursor) offsets the
   trough ascent; the same mode is in the old runs with a different phase (docs/PLAN_layered_day2.md, results 2026-11-17)
+- `feldbach.py` (2026-11-17) — real day over Feldbach (SE Styria, WegenerNet), forced by ARA (2.5 km AROME reanalysis, see
+  docs/PLAN_open_boundaries.md "ARA access"): `FB_DATE`, start `FB_T0` (UTC h), data `data/ara/feldbach_YYYYMMDD.npz` from
+  `scripts/ara_extract_day.py DATE --hours H0 H1`. 110×80 at 200 m (22 × 16 km) on the GLO-30 terrain (partial cells), 50 m levels to 4 km,
+  stretched to 15 km (120 levels), open + full-size precursor, graupel + 2-moment rain, ice fall, cloud LW. Initial state = ARA domain mean
+  at FB_T0 (q_v ≤ 0.99 q_sat); surface pressure `PI0_SURF` from ARA (z = 0 is the lowest model ground, ~255 m a.s.l.). LS table:
+  w_ls (3-h smoothed, ~55 km box, 0 below 1 km), horizontal θ_l/q_t advection from the box gradients (0 below 1 km, full above 2 km),
+  u_g/v_g(z, t) = box wind (held below `FB_UG_Z` 1.5 km), mean θ_l/q_t/u/v nudged to ARA above 1.5 → 3 km (`LS_NUDGE_*`, τ 3 h);
+  SHF/LHF(t) = 0.9 × ARA net radiation split by `FB_EF` 0.6 (ARA has no turbulent fluxes — first guess, to be replaced by WegenerNet /
+  a land surface model). New generic keys: `PI0_SURF`, `V_GEO_PROFILE` (state `s.v_g`), LS-table keys ug/vg/thl_ref/qt_ref/u_ref/v_ref/
+  shf/lhf (`tests/test_ls_forcing.py`). 10-min smoke: 3.5 s/step, dt 3 s, 70 wall-min per simulated hour (4 threads, CPU shared).
+  Day choice: `scripts/ara_screen_days.py` (all JJA days 2012–2021, domain means at 14/17 UTC → `outputs/logs/ara_screen_feldbach.csv`)
+  and `scripts/ara_pick_days.py` (regime rules → `outputs/logs/ara_pick_days.txt`). Chosen: clear 2019-06-29, shallow Cu 2014-08-18,
+  afternoon thunderstorms 2018-06-12, multilayer Ac/Ci 2017-06-08, frontal rain 2020-07-11. Launcher `outputs/logs/launch/fb_*.sh`
+  **Plan, run log and findings of all real-day runs: `docs/PLAN_feldbach_realdays.md`** (update it after every run). Main finding so far
+  (2026-11-23): `FB_EF` 0.6 is too wet for 2019-06-29 (0.4 fits), and the ±28 km advection paired with ±100 km w cools/moistens the
+  capping inversion → BL too deep → `LS_ADV_FOLLOW_BL`
 - `bomex.py` — BOMEX profiles and forcings (used by `run_bomex.py`)
 
 ### Tests (`tests/`)
@@ -213,6 +238,7 @@ Run as scripts: `./venv/bin/python3 tests/test_projection.py`.
 flux-form conservation = boundary flux, interior identical to periodic away from the edges).
 `tests/test_open_bc.py` checks inflow/outflow ghosts, radiation, relaxation and the boundary water flux.
 `tests/test_precursor.py` checks the precursor tiling on all four open faces (ghosts, normal velocity, relaxation zones, inflow only).
+`tests/test_terrain_dem.py` checks the DEM loader (orientation, cell means, flat edges; Feldbach stats if the tiles exist).
 `tests/test_terrain_physics.py` checks surface fluxes, stress and sedimentation on the terrain.
 `tests/test_terrain_stencils.py` checks the terrain-aware stencils (conservation, walls, numba = numpy).
 `tests/test_pressure_terrain.py` checks the terrain projection (divergence, no flow through solids, CG count).
@@ -220,7 +246,7 @@ flux-form conservation = boundary flux, interior identical to periodic away from
 velocities kept, idempotence, uniform through-flow) on numba and numpy paths.
 `tests/test_single_cu.py` checks the single_cu state and prints parcel LCL/LFC/EL/CAPE (target
 500–1500 J/kg); run it after any sounding change.
-`tests/test_ls_forcing.py` checks the large-scale forcing (no-op when off, t/z interpolation, upwind advection, layered_day
+`tests/test_ls_forcing.py` checks the large-scale forcing (no-op when off, t/z interpolation, upwind advection, BL-following advection, layered_day
 trough saturating its layers).
 `tests/test_cloud_rad_ice.py` checks the cloud LW radiation (no-op off, Ac / cirrus slab rates, flux budget), cloud-ice fall (speed,
 mass, numba = numpy, liquid stays) and the layered_day `turb` RH patches.
@@ -592,6 +618,13 @@ x and level); cloud condensation is not in it. Read with `scripts/compare_microp
 
 ## Key fixes and lessons
 
+- **SGS diffusion of θ₀ (2026-11-18, `SGS_THETA0`, default True):** θ_l is stored as θ_l′ = θ_l − θ₀(z) and the Smagorinsky
+  diffusion acted on θ_l′ only, so the SGS flux −K_H dθ₀/dz of the reference profile was missing. Invisible with a neutral θ₀ near the
+  ground (all earlier cases), but the first real day (feldbach 2014-08-18, θ₀ = ARA 05 UTC sounding with a 7 K surface inversion) kept
+  that inversion all day under 200 W/m²: the CBL sat on top of it (400–1300 m), the lowest 400 m stayed 3 K too cold, no afternoon Cu
+  (`runs/20261117_2054_feldbach_720min_fb20140818`, `outputs/logs/compare_feldbach_fb20140818.txt`). Fixed: diffuse θ_l′ + θ₀; flat 32²
+  test at 09 UTC mixed to the ground at 294.4 K vs ARA 294.1–294.6 (old: bottom 2.7 K too cold). `SGS_THETA0=False` reproduces old runs.
+  Compare real days with ARA: `scripts/compare_feldbach_ara.py RUN` (fluid-only means, hourly table + figure).
 - **Warm rain (2026-10-19):** Kessler (qc > 0.5 g/kg) made rain within 60 s of the first cloud (0.4–0.65 km
   deep), and the legacy evaporation was 70–100× weaker than Klemp–Wilhelmson, so rain reached the ground
   undiminished and cold pools were ~0.2 K. Runs before this date used `RAIN_SCHEME="kessler"

@@ -74,6 +74,9 @@ class State:
             self.u_g = np.asarray(cfg.U_GEO_PROFILE(g.z), dtype=float)
         else:
             self.u_g = np.full(g.nz, cfg.U_GEO)
+        # v_g(z) (nz,): uniform V_GEO; a real-day LS_FORCING table may update u_g, v_g in time (forcing.update_geostrophic)
+        vgp = getattr(cfg, 'V_GEO_PROFILE', None)
+        self.v_g = np.asarray(vgp(g.z), dtype=float) if vgp is not None else np.full(g.nz, cfg.V_GEO)
 
         # ── Apply initial conditions ──────────────────────────────────────────
         if restart_file is not None:
@@ -84,7 +87,7 @@ class State:
             case = cases.get(cfg.CASE)
             case.init_perturbations(self, g)
             self.u[:] = self.u_g[np.newaxis, np.newaxis, :]
-            self.v[:] = cfg.V_GEO
+            self.v[:] = self.v_g[np.newaxis, np.newaxis, :]
             self._update_conserved_variables()
             self._update_diagnostic_variables()
             case.print_rh_profile(self, g)
@@ -92,7 +95,7 @@ class State:
             self._init_random_bl(g)
             # Initialize background wind (uniform in space)
             self.u[:] = self.u_g[np.newaxis, np.newaxis, :]
-            self.v[:] = cfg.V_GEO
+            self.v[:] = self.v_g[np.newaxis, np.newaxis, :]
             # Convert to θ_l/qt framework (Phase 1.4)
             # After initialization, convert (θ, qv, qc, qr) → (θ_l, qt, qr)
             self._update_conserved_variables()
@@ -271,7 +274,7 @@ class State:
             else:  # already face-staggered
                 self.v[:] = v_data
         else:
-            self.v[:] = cfg.V_GEO
+            self.v[:] = self.v_g[np.newaxis, np.newaxis, :]
 
         # Apply terrain mask if terrain is present
         if g.terrain is not None:
@@ -373,7 +376,7 @@ class State:
     def _pi0(self) -> np.ndarray:
         """Exner function π₀(z), broadcast to (1,1,nz)."""
         z = self.grid.z
-        pi0 = np.ones(len(z))
+        pi0 = np.full(len(z), cfg.PI0_SURF)
         theta0 = self.theta0
         for k in range(1, len(z)):
             dz = z[k] - z[k - 1]

@@ -1,0 +1,9 @@
+off: no-op
+interpolation: w(5 km, 500 s) = 2.475 cm/s, held after the end
+w = +0.05 m/s: Δθ_l = -0.00074 K (expected -0.00074)
+w = -0.05 m/s: Δθ_l = +0.00274 K (expected +0.00274)
+trough, forcing only — first saturation: A 3.33 h, C 3.51 h, dry never
+  A: q_c at 6 h max 0.452 g/kg
+  C: q_c at 6 h max 0.056 g/kg
+  dry: q_c at 6 h max 0.000 g/kg
+all passed

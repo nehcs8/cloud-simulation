@@ -1,0 +1,7 @@
+Open lateral boundaries (x True, y True): no wrap-around of shadows/smoothing
+Rendering 481 frames (iso, smooth=0.0, levels 11–113) → cloud_gifs/20261104_ld2_R2_turb64_ctrl_0-480min.mp4
+[rawvideo @ 0x294a7f80] Stream #0: not enough frames to estimate rate; consider increasing probesize
+Saved cloud_gifs/20261104_ld2_R2_turb64_ctrl_0-480min.mp4: 481 frames in 107 s
+/home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/venv/bin/python3 /home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/scripts/visualize/render_clouds.py /home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/runs/20261104_1518_layered_day_turb_480min_ld2R2 --out cloud_gifs/20261104_ld2_R2_turb64_ctrl_0-480min.mp4 --jobs 2 --fps 3 --smooth 0 --zexp 1.0
+cloud_gifs/20261104_ld2_R2_turb64_ctrl_0-480min.mp4: 481 frames for 481 snapshots (14.2 MB)
+thinned: removed 384 snapshots, kept 97 (every 300 s)

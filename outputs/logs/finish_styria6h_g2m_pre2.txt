@@ -1,0 +1,8 @@
+Open lateral boundaries (x True, y True): no wrap-around of shadows/smoothing
+Rendering 361 frames (iso, smooth=0.0, levels 31–147) → cloud_gifs/20261028_single_cu_styria6h_g2m_precursor2_0-360min.gif
+Saved cloud_gifs/20261028_single_cu_styria6h_g2m_precursor2_0-360min.gif: 361 frames in 52 s
+[rawvideo @ 0x1c681f80] Stream #0: not enough frames to estimate rate; consider increasing probesize
+/home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/venv/bin/python3 /home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/scripts/visualize/render_clouds.py runs/20261028_1920_single_cu_congestus_360min_styria6h_g2m_pre2 --out cloud_gifs/20261028_single_cu_styria6h_g2m_precursor2_0-360min.gif --jobs 4 --fps 3 --smooth 0 --zexp 1.0
+cloud_gifs/20261028_single_cu_styria6h_g2m_precursor2_0-360min.gif: 361 frames for 361 snapshots
+cloud_gifs/20261028_single_cu_styria6h_g2m_precursor2_0-360min.gif: 361 frames at 3 fps → cloud_gifs/20261028_single_cu_styria6h_g2m_precursor2_0-360min.mp4 (9.0 MB)
+thinned: removed 288 snapshots, kept 73 (every 300 s)

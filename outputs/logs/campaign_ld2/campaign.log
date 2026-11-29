@@ -1,0 +1,34 @@
+[2026-11-04 12:18] campaign started; deadline 2026-11-08 12:18
+[2026-11-04 12:18] stage 1
+[2026-11-04 12:18] R0: start (2 threads): run_case.py layered_day:trough 28800 SNAPSHOT_EVERY=60.0 NX=64 NY=64 PRECURSOR_NX=32 PRECURSOR_NY=32 TAG=ld2R0
+[2026-11-04 12:18] R1: start (2 threads): run_case.py layered_day:trough 28800 SNAPSHOT_EVERY=60.0 NX=64 NY=64 PRECURSOR_NX=32 PRECURSOR_NY=32 RAD_SCHEME='cloud_lw' TAG=ld2R1
+[2026-11-04 15:18] R0: done in 2.97 h → runs/20261104_1218_layered_day_trough_480min_ld2R0, cloud_gifs/20261104_ld2_R0_trough64_ctrl_0-480min.mp4
+[2026-11-04 15:18] R2: start (2 threads): run_case.py layered_day:turb 28800 SNAPSHOT_EVERY=60.0 NX=64 NY=64 PRECURSOR_NX=32 PRECURSOR_NY=32 TAG=ld2R2
+[2026-11-04 15:31] R1: done in 3.19 h → runs/20261104_1218_layered_day_trough_480min_ld2R1, cloud_gifs/20261104_ld2_R1_trough64_lw_0-480min.mp4
+[2026-11-04 15:31] R3: start (2 threads): run_case.py layered_day:turb 28800 SNAPSHOT_EVERY=60.0 NX=64 NY=64 PRECURSOR_NX=32 PRECURSOR_NY=32 RAD_SCHEME='cloud_lw' TAG=ld2R3
+[2026-11-04 18:25] R2: done in 3.09 h → runs/20261104_1518_layered_day_turb_480min_ld2R2, cloud_gifs/20261104_ld2_R2_turb64_ctrl_0-480min.mp4
+[2026-11-04 18:25] R4: start (2 threads): run_case.py layered_day:turb 28800 SNAPSHOT_EVERY=60.0 NX=64 NY=64 PRECURSOR_NX=32 PRECURSOR_NY=32 RAD_SCHEME='cloud_lw' RAD_F0=100.0 RAD_F1_EPS=0.5 TAG=ld2R4
+[2026-11-04 18:57] R3: done in 3.37 h → runs/20261104_1531_layered_day_turb_480min_ld2R3, cloud_gifs/20261104_ld2_R3_turb64_lw_0-480min.mp4
+[2026-11-04 18:57] R5: start (2 threads): run_case.py layered_day:turb_jet 28800 SNAPSHOT_EVERY=60.0 NX=64 NY=64 PRECURSOR_NX=32 PRECURSOR_NY=32 RAD_SCHEME='cloud_lw' TAG=ld2R5
+[2026-11-04 22:31] R4: done in 4.05 h → runs/20261104_1825_layered_day_turb_480min_ld2R4, cloud_gifs/20261104_ld2_R4_turb64_lwstrong_0-480min.mp4
+[2026-11-04 22:56] R5: done in 3.95 h → runs/20261104_1857_layered_day_turb_jet_480min_ld2R5, cloud_gifs/20261104_ld2_R5_turbjet64_lw_0-480min.mp4
+[2026-11-04 22:56] stage 2
+[2026-11-04 22:56] I1: start (2 threads): run_case.py layered_day:trough 28800 SNAPSHOT_EVERY=60.0 NX=64 NY=64 PRECURSOR_NX=32 PRECURSOR_NY=32 RAD_SCHEME='cloud_lw' ICE_SEDIMENT=True TAG=ld2I1
+[2026-11-04 22:56] I2: start (2 threads): run_case.py layered_day:turb 28800 SNAPSHOT_EVERY=60.0 NX=64 NY=64 PRECURSOR_NX=32 PRECURSOR_NY=32 ICE_SEDIMENT=True TAG=ld2I2
+[2026-11-05 02:45] I2: done in 3.78 h → runs/20261104_2256_layered_day_turb_480min_ld2I2, cloud_gifs/20261104_ld2_I2_turb64_icefall_0-480min.mp4
+[2026-11-05 02:45] I3: start (2 threads): run_case.py layered_day:turb 28800 SNAPSHOT_EVERY=60.0 NX=64 NY=64 PRECURSOR_NX=32 PRECURSOR_NY=32 RAD_SCHEME='cloud_lw' ICE_SEDIMENT=True TAG=ld2I3
+[2026-11-05 02:48] I1: done in 3.84 h → runs/20261104_2256_layered_day_trough_480min_ld2I1, cloud_gifs/20261104_ld2_I1_trough64_lw_icefall_0-480min.mp4
+[2026-11-05 02:48] I4: start (2 threads): run_case.py layered_day:turb_jet 28800 SNAPSHOT_EVERY=60.0 NX=64 NY=64 PRECURSOR_NX=32 PRECURSOR_NY=32 RAD_SCHEME='cloud_lw' ICE_SEDIMENT=True TAG=ld2I4
+[2026-11-05 05:50] I4: done in 3.01 h → runs/20261105_0248_layered_day_turb_jet_480min_ld2I4, cloud_gifs/20261105_ld2_I4_turbjet64_lw_icefall_0-480min.mp4
+[2026-11-05 05:55] I3: done in 3.14 h → runs/20261105_0245_layered_day_turb_480min_ld2I3, cloud_gifs/20261105_ld2_I3_turb64_lw_icefall_0-480min.mp4
+[2026-11-05 05:55] stage 3
+[2026-11-05 05:55] M1: start (2 threads): run_case.py layered_day:turb 28800 SNAPSHOT_EVERY=60.0 RAD_SCHEME='cloud_lw' ICE_SEDIMENT=True TAG=ld2M1
+[2026-11-05 05:55] M2: start (2 threads): run_case.py layered_day:turb_jet 28800 SNAPSHOT_EVERY=60.0 RAD_SCHEME='cloud_lw' ICE_SEDIMENT=True TAG=ld2M2
+[2026-11-05 19:18] M1: done in 13.32 h → runs/20261105_0555_layered_day_turb_480min_ld2M1, cloud_gifs/20261105_ld2_M1_turb128_lw_icefall_0-480min.mp4
+[2026-11-05 19:43] M2: done in 13.74 h → runs/20261105_0555_layered_day_turb_jet_480min_ld2M2, cloud_gifs/20261105_ld2_M2_turbjet128_lw_icefall_0-480min.mp4
+[2026-11-05 19:43] M3: start (4 threads): run_case.py layered_day:trough 21600 SNAPSHOT_EVERY=60.0 RAD_SCHEME='cloud_lw' ICE_SEDIMENT=True TAG=ld2M3
+[2026-11-06 01:50] M3: done in 6.08 h → runs/20261105_1943_layered_day_trough_360min_ld2M3, cloud_gifs/20261105_ld2_M3_trough128_lw_icefall_0-360min.mp4
+[2026-11-06 01:50] stage 4
+[2026-11-06 01:50] H1: start (4 threads): run_case.py layered_day:turb 28800 SNAPSHOT_EVERY=60.0 RAD_SCHEME='cloud_lw' ICE_SEDIMENT=True DX=100.0 DY=100.0 TAG=ld2H1
+[2026-11-06 11:20] H1: done in 9.43 h → runs/20261106_0150_layered_day_turb_480min_ld2H1, cloud_gifs/20261106_ld2_H1_turb128dx100_lw_icefall_0-480min.mp4
+[2026-11-06 11:20] campaign finished

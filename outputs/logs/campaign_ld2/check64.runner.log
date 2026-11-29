@@ -1,0 +1,333 @@
+variant: turb_jet {'LS_FORCING': 'case', 'LD_RH': ((900.0, 0.8), (1500.0, 0.7), (3600.0, 0.6), (3800.0, 0.92), (4700.0, 0.92), (4900.0, 0.4), (8600.0, 0.4), (8800.0, 0.88), (9600.0, 0.88), (9800.0, 0.4), (11000.0, 0.3)), 'LD_W_MAX': 0.03, 'SHF': 200.0, 'LHF': 320.0, 'LD_RH_PATCH': 0.04, 'LD_PATCH_SCALE': 2000.0, 'LD_THETA_NOISE_UP': 0.1, 'LD_JET_DU': 8.0, 'LD_JET_Z': 5100.0, 'LD_JET_W': 500.0}
+override: NX = 64
+override: NY = 64
+override: PRECURSOR_NX = 32
+override: PRECURSOR_NY = 32
+override: RAD_SCHEME = 'cloud_lw'
+override: ICE_SEDIMENT = True
+override: SNAPSHOT_EVERY = 300.0
+======================================================================
+layered_day_turb_jet_240min_check64: 64x64 grid, 240 min simulated, water budget tracking
+======================================================================
+==================================================================
+layered_day initial sounding
+==================================================================
+   z (m)    θ0 (K)  T0 (°C)  qv0 (g/kg)     RH    u_g    v_g
+      50    299.00     25.9      11.253   0.53    2.1    3.0
+     550    299.00     21.0      11.253   0.67    3.0    3.0
+    1050    299.62     16.7      10.499   0.78    3.9    3.0
+    1550    301.67     13.8       8.290   0.70    4.8    3.0
+    2050    303.41     10.5       6.847   0.67    5.7    3.0
+    2550    305.15      7.2       5.612   0.65    6.6    3.0
+    3050    306.89      3.9       4.562   0.63    7.5    3.0
+    3550    308.63      0.6       3.677   0.60    8.4    3.0
+    4050    309.94     -3.1       4.520   0.92    9.3    3.0
+    4550    310.83     -7.2       3.448   0.92   10.2    3.0
+    5050    313.20    -10.1       1.246   0.40   18.9    3.0
+    5550    315.20    -13.3       0.990   0.40   12.2    3.0
+    6050    317.20    -16.6       0.770   0.40   12.9    3.0
+    6550    319.20    -19.9       0.587   0.40   13.8    3.0
+    7050    321.20    -23.2       0.454   0.40   14.7    3.0
+    7550    323.20    -26.5       0.348   0.40   15.6    3.0
+    8050    325.20    -29.9       0.264   0.40   16.5    3.0
+    8550    327.18    -33.3       0.198   0.40   17.4    3.0
+    9050    328.93    -36.9       0.315   0.88   18.3    3.0
+    9550    330.68    -40.6       0.226   0.88   19.2    3.0
+   10050    332.45    -44.2       0.069   0.38   20.0    3.0
+   10550    334.45    -47.8       0.043   0.34   20.0    3.0
+   11057    337.10    -50.9       0.019   0.20   20.0    3.0
+   11649    345.98    -50.9       0.021   0.20   20.0    3.0
+   12336    356.30    -51.1       0.022   0.20   20.0    3.0
+   12964    365.71    -51.5       0.023   0.20   20.0    3.0
+   13772    377.83    -52.2       0.024   0.20   20.0    3.0
+Max qc anywhere: 0.0e+00 kg/kg
+==================================================================
+==================================================================
+layered_day initial sounding
+==================================================================
+   z (m)    θ0 (K)  T0 (°C)  qv0 (g/kg)     RH    u_g    v_g
+      50    299.00     25.9      11.253   0.53    2.1    3.0
+     550    299.00     21.0      11.253   0.67    3.0    3.0
+    1050    299.62     16.7      10.499   0.78    3.9    3.0
+    1550    301.67     13.8       8.290   0.70    4.8    3.0
+    2050    303.41     10.5       6.847   0.67    5.7    3.0
+    2550    305.15      7.2       5.612   0.65    6.6    3.0
+    3050    306.89      3.9       4.562   0.63    7.5    3.0
+    3550    308.63      0.6       3.677   0.60    8.4    3.0
+    4050    309.94     -3.1       4.520   0.92    9.3    3.0
+    4550    310.83     -7.2       3.448   0.92   10.2    3.0
+    5050    313.20    -10.1       1.246   0.40   18.9    3.0
+    5550    315.20    -13.3       0.990   0.40   12.2    3.0
+    6050    317.20    -16.6       0.770   0.40   12.9    3.0
+    6550    319.20    -19.9       0.587   0.40   13.8    3.0
+    7050    321.20    -23.2       0.454   0.40   14.7    3.0
+    7550    323.20    -26.5       0.348   0.40   15.6    3.0
+    8050    325.20    -29.9       0.264   0.40   16.5    3.0
+    8550    327.18    -33.3       0.198   0.40   17.4    3.0
+    9050    328.93    -36.9       0.315   0.88   18.3    3.0
+    9550    330.68    -40.6       0.226   0.88   19.2    3.0
+   10050    332.45    -44.2       0.069   0.38   20.0    3.0
+   10550    334.45    -47.8       0.043   0.34   20.0    3.0
+   11057    337.10    -50.9       0.019   0.20   20.0    3.0
+   11649    345.98    -50.9       0.021   0.20   20.0    3.0
+   12336    356.30    -51.1       0.022   0.20   20.0    3.0
+   12964    365.71    -51.5       0.023   0.20   20.0    3.0
+   13772    377.83    -52.2       0.024   0.20   20.0    3.0
+Max qc anywhere: 0.0e+00 kg/kg
+==================================================================
+  Precursor: 32×32 periodic, SHF 200 / LHF 320 W/m², feeds the inflow points of every open face
+Grid(64×64×122, dx=150.0m, dz=100.0–456.6m, z_top=14000m)
+  dt=3.0s, t_end=14400.0s, output every 60.0s
+  Snapshot interval: 300.0s
+  Lateral BCs: x open, y open (c* = 10 m/s, inflow relaxation 4 cells / 60 s)
+  NaN guard: enabled
+  Output directory: runs/20261104_1116_layered_day_turb_jet_240min_check64
+t=     0s  step=    1  w_max= 0.00m/s  w99=0.00m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=    60s  step=   21  w_max= 0.13m/s  w99=0.05m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=   120s  step=   41  w_max= 0.23m/s  w99=0.08m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=   180s  step=   61  w_max= 0.26m/s  w99=0.10m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=   240s  step=   81  w_max= 0.28m/s  w99=0.10m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=   300s  step=  101  w_max= 0.30m/s  w99=0.09m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=   360s  step=  121  w_max= 0.25m/s  w99=0.08m/s  qc_max=0.01g/kg  cov= 0.2%  N=  1  CB=4050m  CT=4350m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=   420s  step=  141  w_max= 0.22m/s  w99=0.08m/s  qc_max=0.03g/kg  cov= 0.9%  N=  2  CB=4050m  CT=4350m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=   480s  step=  161  w_max= 0.24m/s  w99=0.07m/s  qc_max=0.04g/kg  cov= 1.3%  N=  2  CB=4050m  CT=4350m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=   540s  step=  181  w_max= 0.24m/s  w99=0.07m/s  qc_max=0.05g/kg  cov= 1.6%  N=  2  CB=4050m  CT=4350m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=   600s  step=  201  w_max= 0.28m/s  w99=0.07m/s  qc_max=0.06g/kg  cov= 2.5%  N=  6  CB=4050m  CT=4350m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=   660s  step=  221  w_max= 0.37m/s  w99=0.07m/s  qc_max=0.08g/kg  cov= 3.5%  N=  6  CB=4050m  CT=4450m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=   720s  step=  241  w_max= 0.47m/s  w99=0.06m/s  qc_max=0.10g/kg  cov= 3.9%  N=  6  CB=4050m  CT=4450m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=   780s  step=  261  w_max= 0.60m/s  w99=0.06m/s  qc_max=0.14g/kg  cov= 4.1%  N=  6  CB=4050m  CT=4450m  prec=0.00mm/h  qv_bl=11.27g/kg
+t=   840s  step=  281  w_max= 0.75m/s  w99=0.07m/s  qc_max=0.17g/kg  cov= 4.2%  N=  4  CB=4050m  CT=4450m  prec=0.00mm/h  qv_bl=11.27g/kg
+t=   900s  step=  301  w_max= 0.89m/s  w99=0.07m/s  qc_max=0.21g/kg  cov= 4.7%  N=  4  CB=4050m  CT=4450m  prec=0.00mm/h  qv_bl=11.27g/kg
+t=   960s  step=  321  w_max= 1.10m/s  w99=0.07m/s  qc_max=0.24g/kg  cov= 4.8%  N=  4  CB=4050m  CT=4450m  prec=0.00mm/h  qv_bl=11.28g/kg
+t=  1020s  step=  341  w_max= 1.35m/s  w99=0.07m/s  qc_max=0.30g/kg  cov= 4.8%  N=  4  CB=4050m  CT=4550m  prec=0.00mm/h  qv_bl=11.28g/kg
+t=  1080s  step=  361  w_max= 1.60m/s  w99=0.07m/s  qc_max=0.35g/kg  cov= 4.9%  N=  6  CB=4050m  CT=4550m  prec=0.00mm/h  qv_bl=11.28g/kg
+t=  1140s  step=  381  w_max= 1.44m/s  w99=0.08m/s  qc_max=0.33g/kg  cov= 5.0%  N=  6  CB=4050m  CT=4550m  prec=0.00mm/h  qv_bl=11.29g/kg
+t=  1200s  step=  401  w_max= 1.41m/s  w99=0.09m/s  qc_max=0.33g/kg  cov= 4.8%  N=  4  CB=4050m  CT=4550m  prec=0.00mm/h  qv_bl=11.29g/kg
+t=  1260s  step=  421  w_max= 1.74m/s  w99=0.10m/s  qc_max=0.39g/kg  cov= 4.8%  N=  4  CB=4050m  CT=4550m  prec=0.00mm/h  qv_bl=11.30g/kg
+t=  1320s  step=  441  w_max= 2.09m/s  w99=0.12m/s  qc_max=0.46g/kg  cov= 4.6%  N=  4  CB=4050m  CT=4650m  prec=0.00mm/h  qv_bl=11.30g/kg
+t=  1380s  step=  461  w_max= 2.82m/s  w99=0.14m/s  qc_max=0.51g/kg  cov= 4.2%  N=  4  CB=4050m  CT=4650m  prec=0.00mm/h  qv_bl=11.31g/kg
+t=  1440s  step=  481  w_max= 3.27m/s  w99=0.16m/s  qc_max=0.60g/kg  cov= 4.0%  N=  4  CB=4050m  CT=4750m  prec=0.00mm/h  qv_bl=11.31g/kg
+t=  1500s  step=  501  w_max= 4.01m/s  w99=0.20m/s  qc_max=0.68g/kg  cov= 3.9%  N=  4  CB=4050m  CT=4850m  prec=0.00mm/h  qv_bl=11.32g/kg
+t=  1560s  step=  521  w_max= 4.87m/s  w99=0.24m/s  qc_max=0.72g/kg  cov= 3.7%  N=  6  CB=4050m  CT=4950m  prec=0.00mm/h  qv_bl=11.32g/kg
+t=  1620s  step=  541  w_max= 3.37m/s  w99=0.30m/s  qc_max=0.55g/kg  cov= 3.6%  N=  6  CB=4050m  CT=4750m  prec=0.00mm/h  qv_bl=11.33g/kg
+t=  1680s  step=  561  w_max= 3.89m/s  w99=0.37m/s  qc_max=0.58g/kg  cov= 3.3%  N=  4  CB=4050m  CT=4850m  prec=0.00mm/h  qv_bl=11.33g/kg
+t=  1740s  step=  581  w_max= 4.20m/s  w99=0.47m/s  qc_max=0.60g/kg  cov= 3.2%  N=  4  CB=4050m  CT=4850m  prec=0.00mm/h  qv_bl=11.34g/kg
+t=  1800s  step=  601  w_max= 4.37m/s  w99=0.59m/s  qc_max=0.58g/kg  cov= 3.1%  N=  4  CB=4050m  CT=4950m  prec=0.00mm/h  qv_bl=11.35g/kg
+t=  1860s  step=  621  w_max= 3.99m/s  w99=0.74m/s  qc_max=0.53g/kg  cov= 2.8%  N=  4  CB=4150m  CT=5050m  prec=0.00mm/h  qv_bl=11.36g/kg
+t=  1920s  step=  641  w_max= 3.63m/s  w99=0.93m/s  qc_max=0.45g/kg  cov= 2.7%  N=  4  CB=4150m  CT=5050m  prec=0.00mm/h  qv_bl=11.36g/kg
+t=  1980s  step=  661  w_max= 4.17m/s  w99=1.15m/s  qc_max=0.35g/kg  cov= 2.4%  N=  4  CB=4150m  CT=4950m  prec=0.00mm/h  qv_bl=11.37g/kg
+t=  2040s  step=  681  w_max= 4.72m/s  w99=1.40m/s  qc_max=0.22g/kg  cov= 1.8%  N=  6  CB=4250m  CT=4950m  prec=0.00mm/h  qv_bl=11.38g/kg
+t=  2100s  step=  701  w_max= 5.43m/s  w99=1.67m/s  qc_max=0.02g/kg  cov= 0.1%  N=  3  CB=4350m  CT=4650m  prec=0.00mm/h  qv_bl=11.38g/kg
+t=  2160s  step=  721  w_max= 5.78m/s  w99=1.91m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.38g/kg
+t=  2220s  step=  741  w_max= 6.07m/s  w99=2.16m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.38g/kg
+t=  2280s  step=  761  w_max= 6.06m/s  w99=2.39m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.37g/kg
+t=  2340s  step=  781  w_max= 6.48m/s  w99=2.54m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.35g/kg
+t=  2400s  step=  801  w_max= 6.49m/s  w99=2.60m/s  qc_max=0.04g/kg  cov= 0.0%  N=  1  CB=1450m  CT=1450m  prec=0.00mm/h  qv_bl=11.33g/kg
+t=  2460s  step=  821  w_max= 6.09m/s  w99=2.56m/s  qc_max=0.05g/kg  cov= 0.0%  N=  2  CB=1350m  CT=1450m  prec=0.00mm/h  qv_bl=11.31g/kg
+t=  2520s  step=  841  w_max= 6.26m/s  w99=2.48m/s  qc_max=0.10g/kg  cov= 0.1%  N=  2  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.29g/kg
+t=  2580s  step=  861  w_max= 6.05m/s  w99=2.35m/s  qc_max=0.11g/kg  cov= 0.2%  N=  4  CB=1350m  CT=1450m  prec=0.00mm/h  qv_bl=11.27g/kg
+t=  2640s  step=  881  w_max= 5.88m/s  w99=2.25m/s  qc_max=0.13g/kg  cov= 0.2%  N=  4  CB=1350m  CT=1550m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=  2700s  step=  901  w_max= 4.96m/s  w99=2.10m/s  qc_max=0.12g/kg  cov= 0.1%  N=  2  CB=1350m  CT=1450m  prec=0.00mm/h  qv_bl=11.24g/kg
+t=  2760s  step=  921  w_max= 4.89m/s  w99=1.97m/s  qc_max=0.02g/kg  cov= 0.0%  N=  1  CB=1450m  CT=1450m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  2820s  step=  941  w_max= 4.62m/s  w99=1.86m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  2880s  step=  961  w_max= 4.58m/s  w99=1.76m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  2940s  step=  981  w_max= 4.34m/s  w99=1.68m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  3000s  step= 1001  w_max= 4.00m/s  w99=1.64m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  3060s  step= 1021  w_max= 4.00m/s  w99=1.60m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  3120s  step= 1041  w_max= 4.10m/s  w99=1.55m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  3180s  step= 1061  w_max= 3.96m/s  w99=1.53m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  3240s  step= 1081  w_max= 3.78m/s  w99=1.51m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.24g/kg
+t=  3300s  step= 1101  w_max= 3.72m/s  w99=1.50m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.24g/kg
+t=  3360s  step= 1121  w_max= 3.76m/s  w99=1.51m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.24g/kg
+t=  3420s  step= 1141  w_max= 4.13m/s  w99=1.53m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=  3480s  step= 1161  w_max= 4.03m/s  w99=1.56m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=  3540s  step= 1181  w_max= 4.19m/s  w99=1.59m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=  3600s  step= 1201  w_max= 4.35m/s  w99=1.62m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=  3660s  step= 1221  w_max= 4.37m/s  w99=1.66m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=  3720s  step= 1241  w_max= 4.25m/s  w99=1.70m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=  3780s  step= 1261  w_max= 4.16m/s  w99=1.74m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=  3840s  step= 1281  w_max= 4.64m/s  w99=1.79m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=  3900s  step= 1301  w_max= 4.78m/s  w99=1.82m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=  3960s  step= 1321  w_max= 5.61m/s  w99=1.85m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=  4020s  step= 1341  w_max= 5.32m/s  w99=1.89m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=  4080s  step= 1361  w_max= 5.37m/s  w99=1.91m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.26g/kg
+t=  4140s  step= 1381  w_max= 5.32m/s  w99=1.94m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=  4200s  step= 1401  w_max= 5.22m/s  w99=1.96m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=  4260s  step= 1421  w_max= 5.58m/s  w99=1.95m/s  qc_max=0.05g/kg  cov= 0.1%  N=  1  CB=1450m  CT=1450m  prec=0.00mm/h  qv_bl=11.25g/kg
+t=  4320s  step= 1441  w_max= 5.51m/s  w99=1.95m/s  qc_max=0.13g/kg  cov= 0.2%  N=  1  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.24g/kg
+t=  4380s  step= 1461  w_max= 5.40m/s  w99=1.94m/s  qc_max=0.24g/kg  cov= 0.3%  N=  2  CB=1450m  CT=1650m  prec=0.00mm/h  qv_bl=11.24g/kg
+t=  4440s  step= 1481  w_max= 4.83m/s  w99=1.93m/s  qc_max=0.27g/kg  cov= 0.3%  N=  2  CB=1450m  CT=1650m  prec=0.00mm/h  qv_bl=11.24g/kg
+t=  4500s  step= 1501  w_max= 4.72m/s  w99=1.93m/s  qc_max=0.27g/kg  cov= 0.3%  N=  1  CB=1450m  CT=1650m  prec=0.00mm/h  qv_bl=11.24g/kg
+t=  4560s  step= 1521  w_max= 4.57m/s  w99=1.91m/s  qc_max=0.22g/kg  cov= 0.2%  N=  1  CB=1450m  CT=1650m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  4620s  step= 1541  w_max= 4.50m/s  w99=1.90m/s  qc_max=0.13g/kg  cov= 0.1%  N=  1  CB=1450m  CT=1650m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  4680s  step= 1561  w_max= 4.39m/s  w99=1.89m/s  qc_max=0.01g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  4740s  step= 1581  w_max= 4.72m/s  w99=1.86m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  4800s  step= 1601  w_max= 4.67m/s  w99=1.86m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.22g/kg
+t=  4860s  step= 1621  w_max= 4.69m/s  w99=1.85m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.22g/kg
+t=  4920s  step= 1641  w_max= 4.62m/s  w99=1.85m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.22g/kg
+t=  4980s  step= 1661  w_max= 4.59m/s  w99=1.85m/s  qc_max=0.00g/kg  cov= 0.0%  N=  0  CB=0m  CT=0m  prec=0.00mm/h  qv_bl=11.22g/kg
+t=  5040s  step= 1681  w_max= 4.67m/s  w99=1.86m/s  qc_max=0.01g/kg  cov= 0.0%  N=  1  CB=1450m  CT=1450m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  5100s  step= 1701  w_max= 4.68m/s  w99=1.87m/s  qc_max=0.06g/kg  cov= 0.1%  N=  1  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  5160s  step= 1721  w_max= 4.48m/s  w99=1.87m/s  qc_max=0.08g/kg  cov= 0.1%  N=  1  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  5220s  step= 1741  w_max= 4.65m/s  w99=1.88m/s  qc_max=0.10g/kg  cov= 0.1%  N=  1  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  5280s  step= 1761  w_max= 4.62m/s  w99=1.89m/s  qc_max=0.10g/kg  cov= 0.1%  N=  1  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  5340s  step= 1781  w_max= 4.55m/s  w99=1.91m/s  qc_max=0.05g/kg  cov= 0.1%  N=  2  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  5400s  step= 1801  w_max= 4.81m/s  w99=1.94m/s  qc_max=0.06g/kg  cov= 0.1%  N=  1  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.23g/kg
+t=  5460s  step= 1821  w_max= 5.06m/s  w99=1.98m/s  qc_max=0.07g/kg  cov= 0.2%  N=  2  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.22g/kg
+t=  5520s  step= 1841  w_max= 4.97m/s  w99=2.01m/s  qc_max=0.08g/kg  cov= 0.3%  N=  2  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.22g/kg
+t=  5580s  step= 1861  w_max= 4.98m/s  w99=2.01m/s  qc_max=0.13g/kg  cov= 0.4%  N=  3  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.22g/kg
+t=  5640s  step= 1881  w_max= 5.01m/s  w99=2.01m/s  qc_max=0.20g/kg  cov= 0.4%  N=  4  CB=1450m  CT=1650m  prec=0.00mm/h  qv_bl=11.21g/kg
+t=  5700s  step= 1901  w_max= 5.21m/s  w99=2.01m/s  qc_max=0.25g/kg  cov= 0.6%  N=  4  CB=1450m  CT=1650m  prec=0.00mm/h  qv_bl=11.21g/kg
+t=  5760s  step= 1921  w_max= 4.94m/s  w99=2.01m/s  qc_max=0.32g/kg  cov= 0.7%  N=  3  CB=1450m  CT=1750m  prec=0.00mm/h  qv_bl=11.21g/kg
+t=  5820s  step= 1941  w_max= 4.85m/s  w99=2.01m/s  qc_max=0.35g/kg  cov= 0.9%  N=  5  CB=1450m  CT=1750m  prec=0.00mm/h  qv_bl=11.20g/kg
+t=  5880s  step= 1961  w_max= 5.00m/s  w99=2.02m/s  qc_max=0.34g/kg  cov= 0.9%  N=  5  CB=1450m  CT=1750m  prec=0.00mm/h  qv_bl=11.20g/kg
+t=  5940s  step= 1981  w_max= 5.31m/s  w99=2.01m/s  qc_max=0.25g/kg  cov= 1.0%  N=  7  CB=1450m  CT=1750m  prec=0.00mm/h  qv_bl=11.20g/kg
+t=  6000s  step= 2001  w_max= 5.23m/s  w99=1.99m/s  qc_max=0.22g/kg  cov= 0.9%  N=  6  CB=1450m  CT=1650m  prec=0.00mm/h  qv_bl=11.20g/kg
+t=  6060s  step= 2021  w_max= 4.80m/s  w99=1.96m/s  qc_max=0.28g/kg  cov= 0.8%  N=  6  CB=1450m  CT=1650m  prec=0.00mm/h  qv_bl=11.20g/kg
+t=  6120s  step= 2041  w_max= 4.98m/s  w99=1.95m/s  qc_max=0.34g/kg  cov= 0.7%  N=  8  CB=1450m  CT=1750m  prec=0.00mm/h  qv_bl=11.20g/kg
+t=  6180s  step= 2061  w_max= 5.31m/s  w99=1.92m/s  qc_max=0.32g/kg  cov= 0.5%  N=  7  CB=1450m  CT=1750m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  6240s  step= 2081  w_max= 5.53m/s  w99=1.89m/s  qc_max=0.27g/kg  cov= 0.3%  N=  3  CB=1450m  CT=1750m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  6300s  step= 2101  w_max= 5.38m/s  w99=1.89m/s  qc_max=0.11g/kg  cov= 0.3%  N=  3  CB=1450m  CT=1650m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  6360s  step= 2121  w_max= 5.32m/s  w99=1.89m/s  qc_max=0.10g/kg  cov= 0.3%  N=  3  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  6420s  step= 2141  w_max= 5.46m/s  w99=1.91m/s  qc_max=0.16g/kg  cov= 0.4%  N=  2  CB=1450m  CT=1650m  prec=0.00mm/h  qv_bl=11.18g/kg
+t=  6480s  step= 2161  w_max= 5.24m/s  w99=1.92m/s  qc_max=0.27g/kg  cov= 0.5%  N=  4  CB=1450m  CT=1750m  prec=0.00mm/h  qv_bl=11.18g/kg
+t=  6540s  step= 2181  w_max= 4.78m/s  w99=1.92m/s  qc_max=0.33g/kg  cov= 0.5%  N=  3  CB=1450m  CT=1750m  prec=0.00mm/h  qv_bl=11.18g/kg
+t=  6600s  step= 2201  w_max= 4.62m/s  w99=1.94m/s  qc_max=0.34g/kg  cov= 0.5%  N=  4  CB=1450m  CT=1850m  prec=0.00mm/h  qv_bl=11.18g/kg
+t=  6660s  step= 2221  w_max= 4.69m/s  w99=1.95m/s  qc_max=0.38g/kg  cov= 0.4%  N=  2  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  6720s  step= 2241  w_max= 4.93m/s  w99=1.95m/s  qc_max=0.19g/kg  cov= 0.1%  N=  3  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  6780s  step= 2261  w_max= 4.75m/s  w99=1.95m/s  qc_max=0.03g/kg  cov= 0.0%  N=  2  CB=1450m  CT=1550m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  6840s  step= 2281  w_max= 4.79m/s  w99=1.94m/s  qc_max=0.03g/kg  cov= 0.1%  N=  3  CB=1550m  CT=1550m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  6900s  step= 2301  w_max= 4.74m/s  w99=1.94m/s  qc_max=0.03g/kg  cov= 0.1%  N=  3  CB=1550m  CT=1550m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  6960s  step= 2321  w_max= 4.84m/s  w99=1.92m/s  qc_max=0.15g/kg  cov= 0.4%  N=  4  CB=1550m  CT=1650m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  7020s  step= 2341  w_max= 4.85m/s  w99=1.92m/s  qc_max=0.25g/kg  cov= 0.8%  N=  3  CB=1550m  CT=1650m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  7080s  step= 2361  w_max= 4.86m/s  w99=1.94m/s  qc_max=0.35g/kg  cov= 0.8%  N=  3  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  7140s  step= 2381  w_max= 5.15m/s  w99=1.94m/s  qc_max=0.38g/kg  cov= 0.9%  N=  2  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.19g/kg
+t=  7200s  step= 2401  w_max= 4.89m/s  w99=1.97m/s  qc_max=0.46g/kg  cov= 0.8%  N=  2  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.18g/kg
+t=  7260s  step= 2421  w_max= 4.93m/s  w99=1.99m/s  qc_max=0.44g/kg  cov= 0.8%  N=  4  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.18g/kg
+t=  7320s  step= 2441  w_max= 4.98m/s  w99=2.01m/s  qc_max=0.40g/kg  cov= 0.8%  N=  4  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.18g/kg
+t=  7380s  step= 2461  w_max= 5.35m/s  w99=2.03m/s  qc_max=0.30g/kg  cov= 1.3%  N= 11  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.18g/kg
+t=  7440s  step= 2481  w_max= 5.16m/s  w99=2.03m/s  qc_max=0.26g/kg  cov= 1.8%  N= 10  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.18g/kg
+t=  7500s  step= 2501  w_max= 5.44m/s  w99=2.03m/s  qc_max=0.22g/kg  cov= 1.8%  N= 11  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.17g/kg
+t=  7560s  step= 2521  w_max= 5.60m/s  w99=2.05m/s  qc_max=0.20g/kg  cov= 1.9%  N= 10  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.17g/kg
+t=  7620s  step= 2541  w_max= 5.73m/s  w99=2.07m/s  qc_max=0.23g/kg  cov= 1.7%  N=  9  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.17g/kg
+t=  7680s  step= 2561  w_max= 5.76m/s  w99=2.10m/s  qc_max=0.29g/kg  cov= 2.2%  N= 11  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.16g/kg
+t=  7740s  step= 2581  w_max= 5.53m/s  w99=2.09m/s  qc_max=0.29g/kg  cov= 2.5%  N= 12  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.16g/kg
+t=  7800s  step= 2601  w_max= 5.29m/s  w99=2.12m/s  qc_max=0.40g/kg  cov= 2.3%  N= 10  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.16g/kg
+t=  7860s  step= 2621  w_max= 5.32m/s  w99=2.11m/s  qc_max=0.43g/kg  cov= 2.3%  N= 10  CB=1550m  CT=1950m  prec=0.00mm/h  qv_bl=11.16g/kg
+t=  7920s  step= 2641  w_max= 4.98m/s  w99=2.09m/s  qc_max=0.52g/kg  cov= 2.3%  N=  9  CB=1550m  CT=1950m  prec=0.00mm/h  qv_bl=11.15g/kg
+t=  7980s  step= 2661  w_max= 5.21m/s  w99=2.07m/s  qc_max=0.57g/kg  cov= 2.2%  N=  8  CB=1550m  CT=1950m  prec=0.00mm/h  qv_bl=11.15g/kg
+t=  8040s  step= 2681  w_max= 5.14m/s  w99=2.06m/s  qc_max=0.57g/kg  cov= 2.2%  N= 11  CB=1550m  CT=2050m  prec=0.00mm/h  qv_bl=11.15g/kg
+t=  8100s  step= 2701  w_max= 5.06m/s  w99=2.03m/s  qc_max=0.48g/kg  cov= 1.9%  N= 10  CB=1550m  CT=2050m  prec=0.00mm/h  qv_bl=11.14g/kg
+t=  8160s  step= 2721  w_max= 5.11m/s  w99=2.01m/s  qc_max=0.39g/kg  cov= 1.8%  N= 11  CB=1550m  CT=1950m  prec=0.00mm/h  qv_bl=11.14g/kg
+t=  8220s  step= 2741  w_max= 5.18m/s  w99=2.01m/s  qc_max=0.27g/kg  cov= 2.2%  N= 12  CB=1550m  CT=1950m  prec=0.00mm/h  qv_bl=11.14g/kg
+t=  8280s  step= 2761  w_max= 5.56m/s  w99=2.01m/s  qc_max=0.29g/kg  cov= 2.6%  N= 13  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  8340s  step= 2781  w_max= 5.60m/s  w99=2.01m/s  qc_max=0.46g/kg  cov= 2.6%  N= 13  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  8400s  step= 2801  w_max= 5.00m/s  w99=1.98m/s  qc_max=0.58g/kg  cov= 2.6%  N= 11  CB=1550m  CT=1950m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  8460s  step= 2821  w_max= 5.14m/s  w99=1.93m/s  qc_max=0.68g/kg  cov= 2.2%  N=  9  CB=1550m  CT=2050m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  8520s  step= 2841  w_max= 5.32m/s  w99=1.90m/s  qc_max=0.79g/kg  cov= 2.1%  N= 10  CB=1550m  CT=2150m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  8580s  step= 2861  w_max= 5.06m/s  w99=1.89m/s  qc_max=0.67g/kg  cov= 1.8%  N=  9  CB=1550m  CT=2250m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  8640s  step= 2881  w_max= 4.54m/s  w99=1.90m/s  qc_max=0.49g/kg  cov= 1.3%  N=  5  CB=1550m  CT=1950m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  8700s  step= 2901  w_max= 4.34m/s  w99=1.92m/s  qc_max=0.23g/kg  cov= 1.4%  N=  6  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  8760s  step= 2921  w_max= 4.28m/s  w99=1.92m/s  qc_max=0.29g/kg  cov= 1.5%  N=  5  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  8820s  step= 2941  w_max= 4.97m/s  w99=1.93m/s  qc_max=0.34g/kg  cov= 1.7%  N=  6  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  8880s  step= 2961  w_max= 5.10m/s  w99=1.94m/s  qc_max=0.47g/kg  cov= 2.1%  N=  9  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.14g/kg
+t=  8940s  step= 2981  w_max= 5.25m/s  w99=1.95m/s  qc_max=0.46g/kg  cov= 2.1%  N=  9  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  9000s  step= 3001  w_max= 4.96m/s  w99=1.98m/s  qc_max=0.40g/kg  cov= 2.2%  N=  9  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  9060s  step= 3021  w_max= 4.76m/s  w99=2.01m/s  qc_max=0.38g/kg  cov= 1.9%  N=  8  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  9120s  step= 3041  w_max= 4.59m/s  w99=2.05m/s  qc_max=0.34g/kg  cov= 1.7%  N=  8  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  9180s  step= 3061  w_max= 5.13m/s  w99=2.05m/s  qc_max=0.25g/kg  cov= 1.7%  N=  7  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  9240s  step= 3081  w_max= 5.07m/s  w99=2.06m/s  qc_max=0.27g/kg  cov= 1.6%  N=  7  CB=1550m  CT=1750m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  9300s  step= 3101  w_max= 5.00m/s  w99=2.09m/s  qc_max=0.38g/kg  cov= 1.3%  N=  6  CB=1550m  CT=1850m  prec=0.00mm/h  qv_bl=11.13g/kg
+t=  9360s  step= 3121  w_max= 5.31m/s  w99=2.10m/s  qc_max=0.46g/kg  cov= 1.1%  N=  6  CB=1550m  CT=1950m  prec=0.00mm/h  qv_bl=11.12g/kg
+t=  9420s  step= 3141  w_max= 4.87m/s  w99=2.12m/s  qc_max=0.56g/kg  cov= 1.6%  N=  8  CB=1550m  CT=1950m  prec=0.00mm/h  qv_bl=11.12g/kg
+t=  9480s  step= 3161  w_max= 4.94m/s  w99=2.16m/s  qc_max=0.62g/kg  cov= 2.2%  N=  8  CB=1550m  CT=2050m  prec=0.00mm/h  qv_bl=11.12g/kg
+t=  9540s  step= 3181  w_max= 5.02m/s  w99=2.16m/s  qc_max=0.67g/kg  cov= 2.7%  N=  8  CB=1550m  CT=2050m  prec=0.00mm/h  qv_bl=11.12g/kg
+t=  9600s  step= 3201  w_max= 5.22m/s  w99=2.15m/s  qc_max=0.75g/kg  cov= 3.1%  N=  8  CB=1550m  CT=2050m  prec=0.00mm/h  qv_bl=11.12g/kg
+t=  9660s  step= 3221  w_max= 5.79m/s  w99=2.13m/s  qc_max=0.82g/kg  cov= 3.4%  N= 10  CB=1550m  CT=2150m  prec=0.00mm/h  qv_bl=11.12g/kg
+t=  9720s  step= 3241  w_max= 6.06m/s  w99=2.10m/s  qc_max=0.87g/kg  cov= 3.5%  N= 11  CB=1550m  CT=2250m  prec=0.00mm/h  qv_bl=11.12g/kg
+t=  9780s  step= 3261  w_max= 6.56m/s  w99=2.08m/s  qc_max=0.80g/kg  cov= 3.3%  N= 12  CB=1550m  CT=2250m  prec=0.00mm/h  qv_bl=11.12g/kg
+t=  9840s  step= 3281  w_max= 6.05m/s  w99=2.06m/s  qc_max=0.73g/kg  cov= 3.3%  N=  9  CB=1550m  CT=2350m  prec=0.00mm/h  qv_bl=11.12g/kg
+t=  9900s  step= 3301  w_max= 6.12m/s  w99=2.05m/s  qc_max=0.71g/kg  cov= 3.7%  N=  8  CB=1550m  CT=2350m  prec=0.00mm/h  qv_bl=11.11g/kg
+t=  9960s  step= 3321  w_max= 5.89m/s  w99=2.06m/s  qc_max=0.68g/kg  cov= 4.0%  N=  6  CB=1550m  CT=2350m  prec=0.00mm/h  qv_bl=11.11g/kg
+t= 10020s  step= 3341  w_max= 5.41m/s  w99=2.09m/s  qc_max=0.67g/kg  cov= 4.6%  N=  6  CB=1550m  CT=2150m  prec=0.00mm/h  qv_bl=11.11g/kg
+t= 10080s  step= 3361  w_max= 5.56m/s  w99=2.10m/s  qc_max=0.75g/kg  cov= 5.1%  N=  5  CB=1550m  CT=2150m  prec=0.00mm/h  qv_bl=11.11g/kg
+t= 10140s  step= 3381  w_max= 5.57m/s  w99=2.12m/s  qc_max=0.70g/kg  cov= 5.5%  N=  4  CB=1550m  CT=2150m  prec=0.00mm/h  qv_bl=11.11g/kg
+t= 10200s  step= 3401  w_max= 5.10m/s  w99=2.12m/s  qc_max=0.81g/kg  cov= 5.8%  N=  5  CB=1550m  CT=2150m  prec=0.00mm/h  qv_bl=11.11g/kg
+t= 10260s  step= 3421  w_max= 5.40m/s  w99=2.09m/s  qc_max=0.84g/kg  cov= 6.3%  N=  9  CB=1550m  CT=2150m  prec=0.00mm/h  qv_bl=11.11g/kg
+t= 10320s  step= 3441  w_max= 5.28m/s  w99=2.05m/s  qc_max=0.90g/kg  cov= 6.8%  N= 11  CB=1550m  CT=2250m  prec=0.00mm/h  qv_bl=11.11g/kg
+t= 10380s  step= 3461  w_max= 5.13m/s  w99=2.02m/s  qc_max=0.76g/kg  cov= 7.0%  N= 12  CB=1550m  CT=2250m  prec=0.00mm/h  qv_bl=11.11g/kg
+t= 10440s  step= 3481  w_max= 5.13m/s  w99=2.00m/s  qc_max=0.61g/kg  cov= 6.9%  N= 14  CB=1550m  CT=2250m  prec=0.00mm/h  qv_bl=11.11g/kg
+t= 10500s  step= 3501  w_max= 5.27m/s  w99=2.01m/s  qc_max=0.61g/kg  cov= 6.7%  N= 13  CB=1550m  CT=2150m  prec=0.00mm/h  qv_bl=11.11g/kg
+t= 10560s  step= 3521  w_max= 5.29m/s  w99=2.02m/s  qc_max=0.65g/kg  cov= 6.1%  N= 14  CB=1550m  CT=2150m  prec=0.00mm/h  qv_bl=11.11g/kg
+t= 10620s  step= 3541  w_max= 5.58m/s  w99=2.02m/s  qc_max=0.76g/kg  cov= 5.6%  N= 15  CB=1550m  CT=2150m  prec=0.00mm/h  qv_bl=11.10g/kg
+t= 10680s  step= 3561  w_max= 5.73m/s  w99=2.02m/s  qc_max=0.80g/kg  cov= 5.9%  N= 16  CB=1550m  CT=2250m  prec=0.00mm/h  qv_bl=11.10g/kg
+t= 10740s  step= 3581  w_max= 5.57m/s  w99=2.01m/s  qc_max=0.83g/kg  cov= 6.0%  N= 15  CB=1550m  CT=2250m  prec=0.00mm/h  qv_bl=11.10g/kg
+t= 10800s  step= 3601  w_max= 5.98m/s  w99=2.03m/s  qc_max=0.95g/kg  cov= 6.2%  N= 14  CB=1550m  CT=2350m  prec=0.00mm/h  qv_bl=11.10g/kg
+t= 10860s  step= 3621  w_max= 5.60m/s  w99=2.07m/s  qc_max=1.08g/kg  cov= 6.6%  N= 12  CB=1550m  CT=2350m  prec=0.00mm/h  qv_bl=11.09g/kg
+t= 10920s  step= 3641  w_max= 5.31m/s  w99=2.11m/s  qc_max=1.18g/kg  cov= 7.2%  N= 11  CB=1550m  CT=2450m  prec=0.00mm/h  qv_bl=11.09g/kg
+t= 10980s  step= 3661  w_max= 5.73m/s  w99=2.12m/s  qc_max=1.25g/kg  cov= 7.3%  N=  8  CB=1550m  CT=2450m  prec=0.00mm/h  qv_bl=11.09g/kg
+t= 11040s  step= 3681  w_max= 6.25m/s  w99=2.14m/s  qc_max=1.26g/kg  cov= 7.1%  N=  8  CB=1550m  CT=2550m  prec=0.00mm/h  qv_bl=11.09g/kg
+t= 11100s  step= 3701  w_max= 6.03m/s  w99=2.15m/s  qc_max=1.18g/kg  cov= 6.7%  N= 10  CB=1550m  CT=2650m  prec=0.00mm/h  qv_bl=11.08g/kg
+t= 11160s  step= 3721  w_max= 5.81m/s  w99=2.16m/s  qc_max=1.03g/kg  cov= 6.7%  N= 10  CB=1550m  CT=2750m  prec=0.00mm/h  qv_bl=11.08g/kg
+t= 11220s  step= 3741  w_max= 5.41m/s  w99=2.15m/s  qc_max=1.08g/kg  cov= 7.3%  N= 11  CB=1550m  CT=2750m  prec=0.00mm/h  qv_bl=11.08g/kg
+t= 11280s  step= 3761  w_max= 5.89m/s  w99=2.15m/s  qc_max=1.19g/kg  cov= 6.6%  N=  9  CB=1550m  CT=2650m  prec=0.00mm/h  qv_bl=11.07g/kg
+t= 11340s  step= 3781  w_max= 6.58m/s  w99=2.14m/s  qc_max=1.31g/kg  cov= 5.7%  N= 12  CB=1550m  CT=2650m  prec=0.00mm/h  qv_bl=11.07g/kg
+t= 11400s  step= 3801  w_max= 7.19m/s  w99=2.16m/s  qc_max=1.34g/kg  cov= 4.3%  N= 12  CB=1550m  CT=2750m  prec=0.00mm/h  qv_bl=11.07g/kg
+t= 11460s  step= 3821  w_max= 7.47m/s  w99=2.15m/s  qc_max=1.38g/kg  cov= 3.8%  N= 11  CB=1550m  CT=2850m  prec=0.00mm/h  qv_bl=11.06g/kg
+t= 11520s  step= 3841  w_max= 6.97m/s  w99=2.17m/s  qc_max=1.37g/kg  cov= 3.6%  N=  6  CB=1650m  CT=3050m  prec=0.00mm/h  qv_bl=11.06g/kg
+t= 11580s  step= 3861  w_max= 6.27m/s  w99=2.16m/s  qc_max=1.35g/kg  cov= 4.1%  N=  6  CB=1550m  CT=3150m  prec=0.00mm/h  qv_bl=11.05g/kg
+t= 11640s  step= 3881  w_max= 5.98m/s  w99=2.16m/s  qc_max=1.25g/kg  cov= 4.5%  N=  8  CB=1550m  CT=3150m  prec=0.00mm/h  qv_bl=11.05g/kg
+t= 11700s  step= 3901  w_max= 6.47m/s  w99=2.15m/s  qc_max=1.18g/kg  cov= 5.5%  N=  9  CB=1550m  CT=3050m  prec=0.00mm/h  qv_bl=11.05g/kg
+t= 11760s  step= 3921  w_max= 6.98m/s  w99=2.16m/s  qc_max=1.12g/kg  cov= 6.0%  N=  9  CB=1650m  CT=2950m  prec=0.00mm/h  qv_bl=11.05g/kg
+t= 11820s  step= 3941  w_max= 6.84m/s  w99=2.17m/s  qc_max=1.01g/kg  cov= 6.6%  N=  9  CB=1650m  CT=2950m  prec=0.00mm/h  qv_bl=11.05g/kg
+t= 11880s  step= 3961  w_max= 7.58m/s  w99=2.19m/s  qc_max=1.10g/kg  cov= 7.4%  N=  9  CB=1650m  CT=2950m  prec=0.00mm/h  qv_bl=11.04g/kg
+t= 11940s  step= 3981  w_max= 8.28m/s  w99=2.20m/s  qc_max=1.40g/kg  cov= 7.5%  N= 10  CB=1650m  CT=2850m  prec=0.00mm/h  qv_bl=11.04g/kg
+t= 12000s  step= 4001  w_max= 8.63m/s  w99=2.23m/s  qc_max=1.58g/kg  cov= 8.1%  N=  9  CB=1650m  CT=2850m  prec=0.00mm/h  qv_bl=11.04g/kg
+t= 12060s  step= 4021  w_max= 8.68m/s  w99=2.24m/s  qc_max=1.70g/kg  cov= 9.6%  N= 12  CB=1650m  CT=2950m  prec=0.00mm/h  qv_bl=11.04g/kg
+t= 12120s  step= 4041  w_max= 8.85m/s  w99=2.24m/s  qc_max=1.75g/kg  cov=10.5%  N= 14  CB=1650m  CT=3150m  prec=0.00mm/h  qv_bl=11.04g/kg
+t= 12180s  step= 4061  w_max= 7.82m/s  w99=2.22m/s  qc_max=1.70g/kg  cov=12.0%  N= 16  CB=1650m  CT=3350m  prec=0.00mm/h  qv_bl=11.03g/kg
+t= 12240s  step= 4081  w_max= 7.43m/s  w99=2.22m/s  qc_max=1.76g/kg  cov=13.4%  N= 15  CB=1650m  CT=3450m  prec=0.00mm/h  qv_bl=11.03g/kg
+t= 12300s  step= 4101  w_max= 7.57m/s  w99=2.20m/s  qc_max=1.71g/kg  cov=13.8%  N= 15  CB=1650m  CT=3450m  prec=0.00mm/h  qv_bl=11.03g/kg
+t= 12360s  step= 4121  w_max= 8.23m/s  w99=2.22m/s  qc_max=2.03g/kg  cov=13.7%  N= 16  CB=1650m  CT=3450m  prec=0.00mm/h  qv_bl=11.03g/kg
+t= 12420s  step= 4141  w_max= 9.23m/s  w99=2.26m/s  qc_max=2.31g/kg  cov=12.8%  N= 16  CB=1650m  CT=3650m  prec=0.00mm/h  qv_bl=11.03g/kg
+t= 12480s  step= 4161  w_max=11.14m/s  w99=2.27m/s  qc_max=2.54g/kg  cov=11.0%  N= 21  CB=1650m  CT=3850m  prec=0.00mm/h  qv_bl=11.03g/kg
+t= 12540s  step= 4181  w_max=13.63m/s  w99=2.24m/s  qc_max=2.63g/kg  cov= 9.1%  N= 21  CB=1650m  CT=4250m  prec=0.00mm/h  qv_bl=11.03g/kg
+t= 12600s  step= 4201  w_max=12.99m/s  w99=2.21m/s  qc_max=2.53g/kg  cov= 7.6%  N= 19  CB=1650m  CT=4550m  prec=0.00mm/h  qv_bl=11.02g/kg
+t= 12660s  step= 4221  w_max=11.58m/s  w99=2.18m/s  qc_max=2.27g/kg  cov= 7.3%  N= 18  CB=1650m  CT=4850m  prec=0.00mm/h  qv_bl=11.02g/kg
+t= 12720s  step= 4241  w_max=10.70m/s  w99=2.18m/s  qc_max=1.96g/kg  cov= 5.8%  N= 12  CB=1650m  CT=5150m  prec=0.00mm/h  qv_bl=11.02g/kg
+t= 12780s  step= 4261  w_max= 9.57m/s  w99=2.14m/s  qc_max=1.59g/kg  cov= 5.7%  N= 10  CB=1650m  CT=5350m  prec=0.00mm/h  qv_bl=11.01g/kg
+t= 12840s  step= 4281  w_max= 7.99m/s  w99=2.13m/s  qc_max=1.22g/kg  cov= 5.6%  N=  9  CB=1650m  CT=5550m  prec=0.00mm/h  qv_bl=11.01g/kg
+t= 12900s  step= 4301  w_max= 5.75m/s  w99=2.13m/s  qc_max=0.89g/kg  cov= 5.5%  N= 10  CB=1650m  CT=5650m  prec=0.00mm/h  qv_bl=11.01g/kg
+t= 12960s  step= 4321  w_max= 4.95m/s  w99=2.13m/s  qc_max=0.58g/kg  cov= 5.4%  N= 10  CB=1650m  CT=5650m  prec=0.00mm/h  qv_bl=11.01g/kg
+t= 13020s  step= 4341  w_max= 5.16m/s  w99=2.14m/s  qc_max=0.36g/kg  cov= 3.4%  N=  9  CB=1650m  CT=5550m  prec=0.00mm/h  qv_bl=11.01g/kg
+t= 13080s  step= 4361  w_max= 4.93m/s  w99=2.14m/s  qc_max=0.44g/kg  cov= 1.6%  N=  7  CB=1650m  CT=4750m  prec=0.00mm/h  qv_bl=11.01g/kg
+t= 13140s  step= 4381  w_max= 5.04m/s  w99=2.13m/s  qc_max=0.54g/kg  cov= 2.1%  N=  7  CB=1650m  CT=2250m  prec=0.00mm/h  qv_bl=11.00g/kg
+t= 13200s  step= 4401  w_max= 4.86m/s  w99=2.13m/s  qc_max=0.54g/kg  cov= 2.3%  N=  8  CB=1650m  CT=2150m  prec=0.00mm/h  qv_bl=11.00g/kg
+t= 13260s  step= 4421  w_max= 4.82m/s  w99=2.15m/s  qc_max=0.52g/kg  cov= 2.5%  N= 15  CB=1650m  CT=2250m  prec=0.00mm/h  qv_bl=11.00g/kg
+t= 13320s  step= 4441  w_max= 4.81m/s  w99=2.13m/s  qc_max=0.52g/kg  cov= 2.2%  N= 13  CB=1650m  CT=2250m  prec=0.00mm/h  qv_bl=11.00g/kg
+t= 13380s  step= 4461  w_max= 5.01m/s  w99=2.14m/s  qc_max=0.47g/kg  cov= 2.3%  N= 11  CB=1650m  CT=2150m  prec=0.00mm/h  qv_bl=11.00g/kg
+t= 13440s  step= 4481  w_max= 5.15m/s  w99=2.14m/s  qc_max=0.52g/kg  cov= 2.4%  N= 10  CB=1650m  CT=2150m  prec=0.00mm/h  qv_bl=11.00g/kg
+t= 13500s  step= 4501  w_max= 4.86m/s  w99=2.15m/s  qc_max=0.52g/kg  cov= 3.0%  N= 13  CB=1650m  CT=2150m  prec=0.00mm/h  qv_bl=10.99g/kg
+t= 13560s  step= 4521  w_max= 4.98m/s  w99=2.16m/s  qc_max=0.54g/kg  cov= 3.8%  N= 12  CB=1650m  CT=2150m  prec=0.00mm/h  qv_bl=10.99g/kg
+t= 13620s  step= 4541  w_max= 5.09m/s  w99=2.17m/s  qc_max=0.54g/kg  cov= 4.1%  N= 12  CB=1650m  CT=2250m  prec=0.00mm/h  qv_bl=10.99g/kg
+t= 13680s  step= 4561  w_max= 5.08m/s  w99=2.18m/s  qc_max=0.70g/kg  cov= 4.5%  N= 11  CB=1650m  CT=2250m  prec=0.00mm/h  qv_bl=10.99g/kg
+t= 13740s  step= 4581  w_max= 5.18m/s  w99=2.19m/s  qc_max=0.90g/kg  cov= 4.9%  N= 14  CB=1650m  CT=2350m  prec=0.00mm/h  qv_bl=10.99g/kg
+t= 13800s  step= 4601  w_max= 5.75m/s  w99=2.20m/s  qc_max=1.07g/kg  cov= 4.9%  N= 14  CB=1650m  CT=2450m  prec=0.00mm/h  qv_bl=10.99g/kg
+t= 13860s  step= 4621  w_max= 6.07m/s  w99=2.17m/s  qc_max=1.19g/kg  cov= 5.1%  N= 13  CB=1650m  CT=2650m  prec=0.00mm/h  qv_bl=10.99g/kg
+t= 13920s  step= 4641  w_max= 7.76m/s  w99=2.16m/s  qc_max=1.19g/kg  cov= 5.8%  N= 14  CB=1650m  CT=2750m  prec=0.00mm/h  qv_bl=10.99g/kg
+t= 13980s  step= 4661  w_max= 5.51m/s  w99=2.15m/s  qc_max=0.66g/kg  cov= 6.3%  N= 15  CB=1650m  CT=2850m  prec=0.00mm/h  qv_bl=10.98g/kg
+t= 14040s  step= 4681  w_max= 5.75m/s  w99=2.13m/s  qc_max=0.50g/kg  cov= 6.5%  N= 18  CB=1650m  CT=2550m  prec=0.00mm/h  qv_bl=10.98g/kg
+t= 14100s  step= 4701  w_max= 5.47m/s  w99=2.11m/s  qc_max=0.56g/kg  cov= 6.8%  N= 18  CB=1650m  CT=2550m  prec=0.00mm/h  qv_bl=10.98g/kg
+t= 14160s  step= 4721  w_max= 4.90m/s  w99=2.10m/s  qc_max=0.63g/kg  cov= 6.9%  N= 21  CB=1650m  CT=2450m  prec=0.00mm/h  qv_bl=10.98g/kg
+t= 14220s  step= 4741  w_max= 5.17m/s  w99=2.09m/s  qc_max=0.76g/kg  cov= 7.7%  N= 24  CB=1650m  CT=2250m  prec=0.00mm/h  qv_bl=10.98g/kg
+t= 14280s  step= 4761  w_max= 4.88m/s  w99=2.08m/s  qc_max=0.72g/kg  cov= 8.2%  N= 21  CB=1650m  CT=2250m  prec=0.00mm/h  qv_bl=10.98g/kg
+t= 14340s  step= 4781  w_max= 4.93m/s  w99=2.07m/s  qc_max=0.74g/kg  cov= 8.7%  N= 18  CB=1650m  CT=2350m  prec=0.00mm/h  qv_bl=10.98g/kg
+t= 14400s  step= 4801  w_max= 4.92m/s  w99=2.07m/s  qc_max=0.83g/kg  cov= 9.6%  N= 18  CB=1650m  CT=2450m  prec=0.00mm/h  qv_bl=10.98g/kg
+Saved 25 profiles to runs/20261104_1116_layered_day_turb_jet_240min_check64/profiles.npz
+
+Steps: 4801  mean dt = 3.00 s  (min 0.00, max 3.00; output-aligned steps included)
+Wall time: 61.1 min  (0.76 s/step, 15.3 wall-min per simulated hour)
+
+======================================================================
+layered_day_turb_jet_240min_check64 RUN COMPLETED
+======================================================================

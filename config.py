@@ -117,7 +117,7 @@ OPEN_RELAX_W: bool = True        # also relax w → 0 in the inflow zone (False 
 #             the inflow points of every open face (ghosts, normal velocity, relaxation zone), tiled under the main
 #             domain, so any wind direction works (before 2026-10-28: west face only, BC_Y = "periodic", wind along +x).
 OPEN_INFLOW_REF: str = "sounding"
-PRECURSOR_NX: int = 32
+PRECURSOR_NX: int = 32             # 0 = main NX
 PRECURSOR_NY: int = 0             # 0 = main NY; periodic main directions must be multiples of the precursor size
 PRECURSOR_TAU_U: float = 10.0    # s, relaxation of the boundary-face normal velocity to the precursor's (inflow points)
 OPEN_REF_TAU: float = 600.0      # s
@@ -154,6 +154,8 @@ FLUX_PATTERN_DT:  float = 60.0    # s
 
 # ── SGS diffusion (Smagorinsky-Lilly) ─────────────────────────────────────────
 CS:   float = 0.18       # Smagorinsky constant
+SGS_STABILITY = False  # Lilly stability correction of the Smagorinsky K (√(1 − Ri/Pr_t)), 2026-11-19
+SGS_THETA0 = True   # SGS diffusion acts on θ_l′ + θ₀(z) (2026-11-18); False = θ_l′ only, as in all runs before
 PR_T: float = 0.33       # turbulent Prandtl number  (K_H = K_M / PR_T)
 
 # ── Performance ───────────────────────────────────────────────────────────────
@@ -176,6 +178,8 @@ SUBS_GRADIENT: str = "reference"
 RAD_COOLING: float = 0.0
 RAD_Z_TOP: float = 1900.0
 RAD_Z_ZERO: float = 2500.0
+RAD_Z_BOT0: float | None = None   # optional bottom taper of RAD_COOLING: 0 below RAD_Z_BOT0, full above RAD_Z_BOT1 (2026-11-20)
+RAD_Z_BOT1: float = 3500.0
 # Cloud longwave radiation (forcing.apply_cloud_radiation, 2026-11-04): RAD_SCHEME "cloud_lw" or None (off).
 # DYCOMS-II-type grey fluxes on the cloud optical path Q = Σ κ ρ₀ q dz (κ = RAD_KAPPA_LIQ / _ICE for the α(T)
 # liquid / ice parts of q_c): each cell loses RAD_F0·e^(−Q above)·(1 − e^(−q_cell)) (cloud-top cooling; the net
@@ -207,6 +211,7 @@ RD:   float = 287.0       # J/kg/K
 RV:   float = 461.5       # J/kg/K
 EPS:  float = RD / RV     # ≈ 0.622
 P00:  float = 1.0e5       # Pa, reference pressure
+PI0_SURF: float = 1.0     # Exner π₀ at the lowest model level, (p/P00)^(R/c_p); 1 = 1000 hPa there (all idealised cases)
 
 # ── Initial boundary-layer perturbations (replaces single bubble) ─────────────
 THETA_NOISE: float = 0.2    # K,      amplitude of random θ′ perturbations in BL
@@ -220,6 +225,7 @@ V_GEO: float = 0.0         # m/s, geostrophic wind (N-S component)
 # Optional height-dependent u_g(z) = U_GEO_PROFILE(z) (callable on a z array);
 # None = uniform U_GEO. Used for initial u, the Coriolis term and the sponge.
 U_GEO_PROFILE = None
+V_GEO_PROFILE = None      # same for v_g(z); None = uniform V_GEO
 # Wind initialized uniform in vertical, will adjust via turbulence/shear
 
 # ── Rotation fix experiments ───────────────────────────────────────────────────
@@ -289,7 +295,30 @@ ICE_VT_B: float = 0.16
 TERRAIN_TYPE: str = "flat"       # "flat", "gaussian_hill", "sine_ridge", "agnesi_ridge", "random", "dem"
 TERRAIN_H_MAX: float = 300.0     # m, max height for synthetic terrain
 TERRAIN_SIGMA: float = 2000.0    # m, Gaussian hill σ, Agnesi half-width a, or correlation length
-TERRAIN_FILE: str | None = None  # Path to DEM file (if TERRAIN_TYPE="dem")
+# Free-troposphere nudging of a real-day LS_FORCING table (keys thl_ref, qt_ref, u_ref, v_ref): horizontal means relax
+# toward the table with LS_NUDGE_TAU, weight 0 below LS_NUDGE_Z0 → 1 above LS_NUDGE_Z1 (m above the model bottom)
+LS_NUDGE_TAU: float = 10800.0
+LS_NUDGE_Z0: float = 1500.0
+LS_NUDGE_Z1: float = 3000.0
+# 2026-11-19: with LS_NUDGE_FOLLOW_BL [m] set, the nudging ramp follows the diagnosed BL top instead:
+# z0 = BL top (θ_v parcel method, relaxed in time with LS_NUDGE_BL_TAU) + LS_NUDGE_FOLLOW_BL, z1 = z0 + LS_NUDGE_DEPTH
+LS_NUDGE_FOLLOW_BL: float | None = None
+LS_NUDGE_DEPTH: float = 500.0
+LS_NUDGE_BL_TAU: float = 600.0
+# 2026-11-23: with LS_ADV_FOLLOW_BL [m] set, the horizontal-advection tendencies (thl_adv, qt_adv) of the LS table are
+# 0 below the same smoothed BL top + LS_ADV_FOLLOW_BL, sin² ramp to full over LS_ADV_DEPTH (on top of any fixed ramp in
+# the table): fixed-height ARA gradients through the BL / entrainment zone are not advection (docs/PLAN_feldbach_realdays.md)
+LS_ADV_FOLLOW_BL: float | None = None
+LS_ADV_DEPTH: float = 500.0
+# Sponge relaxes θ, q_v toward the LS_FORCING table's thl_ref / qt_ref at the current time when the table has them
+# (real days); else toward θ′ = 0, q_v0 as before
+SPONGE_LS_REF: bool = True
+TERRAIN_FILE: str | None = "data/dem/copernicus_glo30"  # DEM GeoTIFF or tile directory (TERRAIN_TYPE="dem")
+TERRAIN_DEM_LAT: float = 46.95     # domain centre, default Feldbach (WegenerNet FBR)
+TERRAIN_DEM_LON: float = 15.90
+TERRAIN_DEM_SMOOTH: float = 2.0    # Gaussian smoothing of the cell-mean DEM, in cells (0 = none); 2 + partial
+                                   # cells halves the staircase 2Δx w noise (Feldbach 200 m test, 2026-11-17)
+TERRAIN_EDGE_TAPER: float = 2000.0 # m: terrain 0 over the OPEN_RELAX_WIDTH zone, sin² ramp to the DEM over this width
 # Partial bottom cells (fluid fraction hc of the cell containing the ground) instead of a staircase
 # of whole cells; fractions below TERRAIN_HFAC_MIN are rounded to 0 or HFAC_MIN (stability).
 TERRAIN_PARTIAL_CELLS: bool = False

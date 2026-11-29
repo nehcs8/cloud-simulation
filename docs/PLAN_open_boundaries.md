@@ -80,3 +80,14 @@ WegenerNet does not give lateral boundaries or the free troposphere. Those would
 To check before then: WegenerNet data access/format, terrain data (DEM) for the region, ERA5 access
 (`cdsapi` is installed, no `~/.cdsapirc` yet), and whether the region needs ice microphysics for the
 target days (convective summer days: yes).
+
+**Forcing source checked 2026-11-17: ARA** (Austrian Reanalysis with AROME, GeoSphere Austria; 2.5 km, convection-permitting
+AROME cy43t2 + 3D-Var assimilation of radiosondes/aircraft/satellite/profilers, ERA5 boundaries; 11 members; 2012–2021 hourly;
+CC-BY 4.0, cite Awan et al., EGU24-20433). Open download, no account: STAC `https://cstac.discovery.eodc.eu/collections/ara_full-v1-1h-2500m`,
+files `https://data.eodc.eu/collections/ARA/full_ensemble/YYYYMMDD/RR/MEM_xx/ARAxx_00LL_00_<type>_cf.nc` (RR run 00…21 every 3 h,
+LL lead 00–02 → hourly; README `https://data.eodc.eu/collections/ARA/README.txt`; dataset marked preliminary). NetCDF4 (netCDF4 in the venv).
+`hybrid` = 90 model levels, control member MEM_00 only: u, v, w [Pa/s], t, q, lwc, swc, z, pres — 262 MB per hour for the whole Alpine
+domain (one zlib chunk per level and field, so no spatial subsetting over HTTP: a day ≈ 6.3 GB of download, a few MB kept).
+`pressure` 18–23 levels (67 MB), `hagl`/`hasl`/`surface` (CAPE, CIN, LCL, BLH, PBL, radiation, precip, …) for all members.
+The 22 × 16 km Feldbach domain covers 8 × 10 ARA cells. Test file `data/ara/ARA00_20190615_12_0000_hybrid.nc` (15 Jun 2019 12 UTC,
+domain mean: 28.5 °C at 339 m, mixed layer to ~0.8 km, qv 10.3 g/kg, wind 1–12 m/s veering S→SW, cloud ice at 7–8 km).

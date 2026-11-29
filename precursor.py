@@ -39,7 +39,7 @@ def _as_precursor():
     """Temporarily switch the global config to the precursor's periodic box."""
     saved = {k: getattr(cfg, k) for k in ('NX', 'NY', 'BC_X', 'BC_Y', 'OPEN_INFLOW_REF', 'BUBBLE_DTHETA',
                                          'TERRAIN_TYPE', 'LATERAL_BC')}
-    cfg.NX, cfg.NY = int(cfg.PRECURSOR_NX), int(cfg.PRECURSOR_NY or cfg.NY)
+    cfg.NX, cfg.NY = int(cfg.PRECURSOR_NX or cfg.NX), int(cfg.PRECURSOR_NY or cfg.NY)
     cfg.BC_X, cfg.BC_Y = 'periodic', 'periodic'
     cfg.OPEN_INFLOW_REF, cfg.BUBBLE_DTHETA, cfg.TERRAIN_TYPE, cfg.LATERAL_BC = 'sounding', 0.0, 'flat', 'periodic'
     try:
@@ -79,7 +79,7 @@ class Precursor:
             if tau > 0:
                 a = 1.0 - np.exp(-dt / tau)
                 s.u += a * (s.u_g - s.u[:-1].mean(axis=(0, 1)))[None, None, :]
-                s.v += a * (cfg.V_GEO - s.v.mean(axis=(0, 1)))[None, None, :]
+                s.v += a * (s.v_g - s.v.mean(axis=(0, 1)))[None, None, :]
 
     def dt_limit(self, cfl_dt) -> float:
         """Time-step limit of the precursor (cfl_dt: Simulation._cfl_dt taking (s, g))."""

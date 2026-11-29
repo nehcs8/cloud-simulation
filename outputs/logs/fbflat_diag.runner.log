@@ -1,0 +1,24 @@
+override: FB_DATE = '2014-08-18'
+override: FB_T0 = 5.0
+override: NX = 32
+override: NY = 32
+override: TERRAIN_TYPE = None
+override: BC_X = 'periodic'
+override: BC_Y = 'periodic'
+override: OPEN_INFLOW_REF = 'sounding'
+override: SNAPSHOT_EVERY = 900.0
+======================================================================
+feldbach_240min_fbflat_diag: 32x32 grid, 240 min simulated, water budget tracking
+======================================================================
+Traceback (most recent call last):
+  File "/home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/run_case.py", line 118, in <module>
+    sim = BudgetSimulation()
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/run_case.py", line 88, in __init__
+    super().__init__()
+  File "/home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/simulation.py", line 78, in __init__
+    terrain = self._create_terrain()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/simulation.py", line 222, in _create_terrain
+    raise ValueError(
+ValueError: Unknown TERRAIN_TYPE='None'. Valid options: 'flat', 'gaussian_hill', 'sine_ridge', 'random', 'dem'

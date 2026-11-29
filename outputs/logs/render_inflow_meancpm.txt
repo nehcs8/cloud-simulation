@@ -1,0 +1,6 @@
+Open lateral boundaries (x True, y True): no wrap-around of shadows/smoothing
+Rendering 181 frames (iso, smooth=0.0, levels 30–121) → cloud_gifs/20261027_single_cu_real_flat_inflow_meancpm_0-180min.gif
+Saved cloud_gifs/20261027_single_cu_real_flat_inflow_meancpm_0-180min.gif: 181 frames in 32 s
+/home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/venv/bin/python3 /home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/scripts/visualize/render_clouds.py runs/20261027_1206_single_cu_congestus_180min_inflow_meancpm --out cloud_gifs/20261027_single_cu_real_flat_inflow_meancpm_0-180min.gif --jobs 2 --fps 2 --smooth 0 --zexp 1.0
+cloud_gifs/20261027_single_cu_real_flat_inflow_meancpm_0-180min.gif: 181 frames for 181 snapshots
+thinned: removed 144 snapshots, kept 37 (every 300 s)

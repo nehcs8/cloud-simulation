@@ -1,0 +1,132 @@
+{
+ "started": 1793791115.766231,
+ "deadline": 1794136715.7662325,
+ "jobs": {
+  "R0": {
+   "status": "done",
+   "start": 1793791115.7681131,
+   "threads": 2,
+   "end": 1793801795.8325434,
+   "wall_h": 2.97,
+   "run_dir": "runs/20261104_1218_layered_day_trough_480min_ld2R0",
+   "mp4": "cloud_gifs/20261104_ld2_R0_trough64_ctrl_0-480min.mp4"
+  },
+  "R1": {
+   "status": "done",
+   "start": 1793791115.7694528,
+   "threads": 2,
+   "end": 1793802611.88736,
+   "wall_h": 3.19,
+   "run_dir": "runs/20261104_1218_layered_day_trough_480min_ld2R1",
+   "mp4": "cloud_gifs/20261104_ld2_R1_trough64_lw_0-480min.mp4"
+  },
+  "R2": {
+   "status": "done",
+   "start": 1793801891.863822,
+   "threads": 2,
+   "end": 1793813028.8832767,
+   "wall_h": 3.09,
+   "run_dir": "runs/20261104_1518_layered_day_turb_480min_ld2R2",
+   "mp4": "cloud_gifs/20261104_ld2_R2_turb64_ctrl_0-480min.mp4"
+  },
+  "R3": {
+   "status": "done",
+   "start": 1793802708.8153,
+   "threads": 2,
+   "end": 1793814857.0015407,
+   "wall_h": 3.37,
+   "run_dir": "runs/20261104_1531_layered_day_turb_480min_ld2R3",
+   "mp4": "cloud_gifs/20261104_ld2_R3_turb64_lw_0-480min.mp4"
+  },
+  "R4": {
+   "status": "done",
+   "start": 1793813146.9832218,
+   "threads": 2,
+   "end": 1793827730.5650766,
+   "wall_h": 4.05,
+   "run_dir": "runs/20261104_1825_layered_day_turb_480min_ld2R4",
+   "mp4": "cloud_gifs/20261104_ld2_R4_turb64_lwstrong_0-480min.mp4"
+  },
+  "R5": {
+   "status": "done",
+   "start": 1793815070.414487,
+   "threads": 2,
+   "end": 1793829284.382967,
+   "wall_h": 3.95,
+   "run_dir": "runs/20261104_1857_layered_day_turb_jet_480min_ld2R5",
+   "mp4": "cloud_gifs/20261104_ld2_R5_turbjet64_lw_0-480min.mp4"
+  },
+  "I1": {
+   "status": "done",
+   "start": 1793829380.9758158,
+   "threads": 2,
+   "end": 1793843192.664023,
+   "wall_h": 3.84,
+   "run_dir": "runs/20261104_2256_layered_day_trough_480min_ld2I1",
+   "mp4": "cloud_gifs/20261104_ld2_I1_trough64_lw_icefall_0-480min.mp4"
+  },
+  "I2": {
+   "status": "done",
+   "start": 1793829380.9770653,
+   "threads": 2,
+   "end": 1793843001.1547267,
+   "wall_h": 3.78,
+   "run_dir": "runs/20261104_2256_layered_day_turb_480min_ld2I2",
+   "mp4": "cloud_gifs/20261104_ld2_I2_turb64_icefall_0-480min.mp4"
+  },
+  "I3": {
+   "status": "done",
+   "start": 1793843102.6633022,
+   "threads": 2,
+   "end": 1793854420.3821673,
+   "wall_h": 3.14,
+   "run_dir": "runs/20261105_0245_layered_day_turb_480min_ld2I3",
+   "mp4": "cloud_gifs/20261105_ld2_I3_turb64_lw_icefall_0-480min.mp4"
+  },
+  "I4": {
+   "status": "done",
+   "start": 1793843286.139366,
+   "threads": 2,
+   "end": 1793854116.1965654,
+   "wall_h": 3.01,
+   "run_dir": "runs/20261105_0248_layered_day_turb_jet_480min_ld2I4",
+   "mp4": "cloud_gifs/20261105_ld2_I4_turbjet64_lw_icefall_0-480min.mp4"
+  },
+  "M1": {
+   "status": "done",
+   "start": 1793854530.4917064,
+   "threads": 2,
+   "end": 1793902470.8570974,
+   "wall_h": 13.32,
+   "run_dir": "runs/20261105_0555_layered_day_turb_480min_ld2M1",
+   "mp4": "cloud_gifs/20261105_ld2_M1_turb128_lw_icefall_0-480min.mp4"
+  },
+  "M2": {
+   "status": "done",
+   "start": 1793854530.4927516,
+   "threads": 2,
+   "end": 1793903990.4888213,
+   "wall_h": 13.74,
+   "run_dir": "runs/20261105_0555_layered_day_turb_jet_480min_ld2M2",
+   "mp4": "cloud_gifs/20261105_ld2_M2_turbjet128_lw_icefall_0-480min.mp4"
+  },
+  "M3": {
+   "status": "done",
+   "start": 1793904222.8087125,
+   "threads": 4,
+   "end": 1793926122.929379,
+   "wall_h": 6.08,
+   "run_dir": "runs/20261105_1943_layered_day_trough_360min_ld2M3",
+   "mp4": "cloud_gifs/20261105_ld2_M3_trough128_lw_icefall_0-360min.mp4"
+  },
+  "H1": {
+   "status": "done",
+   "start": 1793926248.292048,
+   "threads": 4,
+   "end": 1793960178.4739022,
+   "wall_h": 9.43,
+   "run_dir": "runs/20261106_0150_layered_day_turb_480min_ld2H1",
+   "mp4": "cloud_gifs/20261106_ld2_H1_turb128dx100_lw_icefall_0-480min.mp4"
+  }
+ }
+}

@@ -1,0 +1,7 @@
+Open lateral boundaries (x True, y True): no wrap-around of shadows/smoothing
+Rendering 721 frames (iso, smooth=0.0, levels 27–48) → cloud_gifs/20261117_feldbach_20140818_shallowcu_sgsfix_05-17utc.mp4
+[rawvideo @ 0x3211cf80] Stream #0: not enough frames to estimate rate; consider increasing probesize
+Saved cloud_gifs/20261117_feldbach_20140818_shallowcu_sgsfix_05-17utc.mp4: 721 frames in 45 s
+/home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/venv/bin/python3 /home/simone/Documents/Python/Python i guess/Clouds/cloud-simulation/scripts/visualize/render_clouds.py runs/20261118_1121_feldbach_720min_fb20140818b --out cloud_gifs/20261117_feldbach_20140818_shallowcu_sgsfix_05-17utc.mp4 --jobs 4 --fps 3 --smooth 0 --zexp 1.0
+cloud_gifs/20261117_feldbach_20140818_shallowcu_sgsfix_05-17utc.mp4: 721 frames for 721 snapshots (12.8 MB)
+thinned: removed 576 snapshots, kept 145 (every 300 s)

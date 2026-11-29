@@ -1,0 +1,10 @@
+  Precursor: 16×12 periodic, SHF 150 / LHF 300 W/m², feeds the inflow points of every open face
+tiling (incl. ghosts, face n = face 0): ok
+west ghosts: precursor at inflow, edge at outflow: ok
+north ghosts: precursor at inflow points only: ok
+u_n: radiation + precursor turbulence at inflow points, radiation only at outflow points (west, east, north): ok
+west zone moves toward the precursor (θ, w): ok
+south zone moves toward the precursor (θ): ok
+east / north outflow zones untouched (θ): ok
+periodic NY = 20 vs precursor 12 refused: ok
+All precursor tests passed.
