@@ -176,6 +176,13 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    **Adopted forcing:** `FB_W_SOURCE='w_box50'`, `LS_ADV_FOLLOW_BL=300.0`, `SGS_STABILITY=True`, EF per day (2019-06-29: 0.5;
    2014-08-18: 0.6) + the rest of the `fb20190629` setup. Next: (a) 3-D runs of both days with it; (b) flat test of the 2014-08-18 cold + dry
    BL (`FB_RN_FRAC` 1.0; ARA BL advection).
+   **fb7 (launched on wegc203106, 2026-11-29, `outputs/logs/launch/fb7_server.sh`):** (a) and (b) side by side: 3-D
+   `fb7_20190629` (EF 0.5) and `fb7_20140818` (EF 0.6) with the adopted forcing, 2 threads each, mp4; flat 2014-08-18
+   `fb7f_rn10` (RN_FRAC 1.0), `fb7f_rn10_ef07` (+ EF 0.7), `fb7f_rn10_advbl` (+ ARA box advection at all heights; in ARA's
+   lowest 500 m it is −0.25 K/h, +0.15 g/kg/h over 08–16 UTC, i.e. it would help the dry bias but deepen the cold one).
+   Rough budget: closing 1 K and 1 g/kg over a 1.5 km BL in 8 h needs ~+60 W/m² SHF and ~+150 W/m² LHF, well above the
+   ~40 W/m² that RN_FRAC 0.9 → 1.0 adds, so RN_FRAC alone is not expected to close the gap.
+   Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
    from WegenerNet (station T, q, wind, radiation, soil moisture) or a simple land-surface model — the plan from the start.
 4. Look at the 2019-06-29 BL wind bias (v −7 vs ~0 m/s): u_g/v_g held below `FB_UG_Z` 1.5 km may not fit a day whose BL wind
