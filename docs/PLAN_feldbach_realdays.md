@@ -202,6 +202,22 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    (+0.1–0.3 and 0–0.3 K/h). Next: check the near-surface part against WegenerNet (station T/RH, 5-min, on the server) for
    model and ARA, and look for a sounding (Graz?) that shows the real BL profile. The ARA extraction has no turbulent
    fluxes, so SHF/LHF themselves can only come from WegenerNet or a land-surface model (step 3).
+   **WegenerNet check (2026-11-29, `scripts/compare_feldbach_wegenernet.py` on the three fb7f runs; WN grid mean terrain
+   333 m from GLO-30 = ARA's orography):**
+   - Rn: the WN reference station's clear-sky envelope (~560–590 W/m² at 10–12 UTC) matches ARA's area-mean Rn; its hourly
+     means are 10–30 % lower because of Cu shadows. So SHF+LHF = 1.0 × ARA Rn is already at the top of what is available
+     (minus ground flux). "More surface flux" is not supported by the observations.
+   - θ: WN 2 m vs model at 25 m, 10–15 UTC: fb7f_rn10 −1.3…−2.0 K, ef07 and advbl −2.3…−3.1 K, ARA at 25 m −0.8…−1.5 K.
+     A daytime surface layer (θ* ≈ −0.4 K) makes 2 m roughly 1–1.5 K warmer than 25 m, so rn10 is about right near the ground,
+     the EF 0.7 run is ~1 K too cold. The morning warming lags: −2…−2.6 K at 07–09 UTC in all runs (ARA −1.6…−2.0).
+   - q_v: all three agree with WN until 07 UTC (q rises 7.7 → 9.3–10.4). After that WN keeps rising to 12.3 g/kg at 14 UTC,
+     while rn10 *falls* from 9.5 (08 UTC) to 8.5, ef07 peaks at 10.5 (09 UTC) and settles at 9.4–9.6, and ARA stays at
+     8.5–10.2. Even allowing ~1–1.5 g/kg for the 2 m vs 25 m surface-layer gradient, the model's BL is 1.5–2.5 g/kg too dry
+     from midday, and ARA ~1 g/kg. Where the model diverges is when the BL deepens past ~600 m (entrainment drying wins).
+   - Reading: no surface setting can close the q gap without cooling, and the total flux can't go up. What is left: the
+     BL entrains too much dry air (too deep: 1.7 km vs ARA 1.3–1.4 km and WN-era ceilometer unknown), or moist advection in
+     the lowest few hundred m (ARA +0.15 g/kg/h, but advbl brought back the deck). To compare like with like, the model
+     needs a 2 m T/q diagnostic (Monin–Obukhov from its own fluxes and u*) instead of the 25 m level.
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
    from WegenerNet (station T, q, wind, radiation, soil moisture) or a simple land-surface model — the plan from the start.
