@@ -222,6 +222,11 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    0.55 K warmer and 0.44 g/kg moister than a 25 m first level (L ≈ −4 m), about half the 1–1.5 K and 1–1.5 g/kg I guessed
    above. A 30-min flat check at 10 UTC gave +0.85 K and +0.6 g/kg. So the fb7f dry bias against WegenerNet is larger than
    estimated above: ~2–3 g/kg for fb7f_rn10 at midday. `compare_feldbach_wegenernet.py` uses the 2 m values when a run has them.
+   **2019-06-29 against WegenerNet (old flat run fb6_20190629_ef05, model at 25 m):** WN 2 m q_v 9.3–9.7 g/kg at 09–16 UTC,
+   ARA at 25 m 6.8–7.4, model 6.8–7.6: both ~2.3 g/kg dry on the clear day too, so the dry bias is not a 2014 or a Cu
+   problem. Model θ at 25 m 0.6–1.1 K below WN 2 m (≈ −0.1…−0.6 K at 2 m). Rn: on this clear day the WN station measures
+   640–683 W/m² at 10–12 UTC, ARA 574–607: ARA ~10 % low, so FB_RN_FRAC 0.9 × ARA ≈ 0.8 × observed Rn.
+   **fb8f (launcher `outputs/logs/launch/fb8f_server.sh`):** both days, adopted EF and EF + 0.2, with the 2 m diagnostic.
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
    from WegenerNet (station T, q, wind, radiation, soil moisture) or a simple land-surface model — the plan from the start.
