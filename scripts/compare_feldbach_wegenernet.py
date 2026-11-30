@@ -103,10 +103,11 @@ def model_surface(run, hours, t0):
     """
     snaps = {int(round(float(re.search(r"snap_(\d+)", f).group(1)))): f
              for f in glob.glob(os.path.join(run, "snapshots", "snap_*.npz"))}
-    prof = np.load(os.path.join(run, "profiles.npz"))
-    use_2m = "theta2m_mean" in prof.files and np.isfinite(prof["theta2m_mean"]).any()
+    ppath = os.path.join(run, "profiles.npz")
+    prof = np.load(ppath) if os.path.exists(ppath) else {}
+    use_2m = "theta2m_mean" in prof and np.isfinite(prof["theta2m_mean"]).any()
     s0 = np.load(snaps[0])
-    theta0 = prof["theta"][0] - s0["theta"].mean(axis=(0, 1))
+    theta0 = cfa.base_theta(run, s0)
     z = s0["z"].astype(float)
     tpath = os.path.join(run, "terrain.npz")
     if os.path.exists(tpath):

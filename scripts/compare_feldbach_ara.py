@@ -58,12 +58,39 @@ def flat_z_base(eff):
     return float(fb.z_base())
 
 
+def base_theta(run, s0):
+    """
+    θ₀(z) of a run (snapshots store θ − θ₀): from the snapshot itself (runs from 2026-11-30), else from profiles.npz
+    (first profile minus the first snapshot's mean), else rebuilt from the case with the run's settings (runs killed
+    before they wrote profiles.npz, e.g. fb7_* of 2026-11-29).
+    """
+    if "theta0" in s0.files:
+        return s0["theta0"].astype(float)
+    ppath = os.path.join(run, "profiles.npz")
+    if os.path.exists(ppath):
+        return np.load(ppath)["theta"][0] - s0["theta"].mean(axis=(0, 1))
+    import ast
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import config as cfg
+    from cases import feldbach as fb
+    fb.configure()
+    for k, v in eff_config(run).items():
+        if k.startswith("FB_") or k in ("NX", "NY", "DX", "DY", "TERRAIN_TYPE", "TERRAIN_DEM_SMOOTH", "OPEN_RELAX_WIDTH",
+                                         "TERRAIN_EDGE_TAPER"):
+            try:
+                setattr(cfg, k, ast.literal_eval(v))
+            except (ValueError, SyntaxError):
+                pass
+    print(f"(no profiles.npz in {os.path.basename(run.rstrip('/'))}: θ₀ rebuilt from the case)")
+    return fb.reference_profiles(s0["z"].astype(float))[0]
+
+
 def model_hours(run, hours, t0):
     snaps = {int(round(float(re.search(r"snap_(\d+)", f).group(1)))): f
              for f in glob.glob(os.path.join(run, "snapshots", "snap_*.npz"))}
-    prof = np.load(os.path.join(run, "profiles.npz"))
     s0 = np.load(snaps[0])
-    theta0 = prof["theta"][0] - s0["theta"].mean(axis=(0, 1))
+    theta0 = base_theta(run, s0)
     z = s0["z"].astype(float)
     eff = eff_config(run)
     tpath = os.path.join(run, "terrain.npz")

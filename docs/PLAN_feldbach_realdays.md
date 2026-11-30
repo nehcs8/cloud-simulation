@@ -226,6 +226,9 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    ARA at 25 m 6.8–7.4, model 6.8–7.6: both ~2.3 g/kg dry on the clear day too, so the dry bias is not a 2014 or a Cu
    problem. Model θ at 25 m 0.6–1.1 K below WN 2 m (≈ −0.1…−0.6 K at 2 m). Rn: on this clear day the WN station measures
    640–683 W/m² at 10–12 UTC, ARA 574–607: ARA ~10 % low, so FB_RN_FRAC 0.9 × ARA ≈ 0.8 × observed Rn.
+   **fb7 3-D runs killed (2026-11-30 ~06:27, when the user's systemd manager on wegc203106 stopped; Linger=no):**
+   fb7_20190629 stopped at 14:40 UTC (simulated), fb7_20140818 at 15:57 UTC (Cu 40–42 %), no profiles.npz, no mp4.
+   Snapshots (1 min) are there; the comparison scripts now rebuild θ₀ for such runs. Model now stops cleanly on SIGTERM.
    **fb8f (launcher `outputs/logs/launch/fb8f_server.sh`):** both days, adopted EF and EF + 0.2, with the 2 m diagnostic.
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes

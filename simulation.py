@@ -375,6 +375,19 @@ class Simulation:
         next_profile = 0.0
         last_dt     = cfg.DT
 
+        # SIGTERM (kill, logout, shutdown) → SystemExit, so the finally below still writes profiles.npz and closes the
+        # logs (2026-11-30: two server runs were killed overnight and lost their profiles). SIGHUP is left alone: under
+        # nohup it is ignored and must stay so.
+        import signal
+
+        def _terminated(signum, frame):
+            print(f"\n*** signal {signum} at t = {self.t:.0f} s: stopping, writing profiles ***", flush=True)
+            raise SystemExit(128 + signum)
+        try:
+            signal.signal(signal.SIGTERM, _terminated)
+        except ValueError:          # not in the main thread
+            pass
+
         try:
             while self.t < cfg.T_END:
                 last_dt = self._cfl_dt()
@@ -413,6 +426,7 @@ class Simulation:
                 # Profile output
                 if self.t >= next_profile - 1e-6:
                     self._save_profile()
+                    self._write_profiles(quiet=True)      # rewritten each time, so a killed run keeps them
                     next_profile += cfg.PROFILE_EVERY
         finally:
             # Write profiles to file
@@ -632,6 +646,7 @@ class Simulation:
             theta   = s.theta.astype(np.float32),
             z_face  = g.z_face.astype(np.float32),
             z       = g.z.astype(np.float32),
+            theta0  = s.theta0.astype(np.float32),   # base state: full θ = theta + theta0 (from 2026-11-30)
             # 2D vorticity field at mid-cloud level for rotation analysis
             vort_2d = vort_2d_midcloud,
             vort_z_level = np.array(g.z[z_mid_idx]),
@@ -706,8 +721,8 @@ class Simulation:
                             z=self.grid.z, processes=np.array(microphysics.PROCESSES),
                             cumulative_kg=np.array(self.micro_rows))       # (n_times, nz, n_proc)
 
-    def _write_profiles(self) -> None:
-        """Write collected profiles to profiles.npz."""
+    def _write_profiles(self, quiet: bool = False) -> None:
+        """Write collected profiles to profiles.npz (θ₀(z), q_v0(z) of the base state included)."""
         if len(self.profile_times) == 0:
             return  # No profiles to write
 
@@ -726,6 +741,8 @@ class Simulation:
             **{f'{k}_mean': np.array(v) for k, v in self.profile_2m.items()},   # 2 m diagnostic, area means
         }
 
+        profiles['theta0'], profiles['qv0'] = self.state.theta0, self.state.qv0
         np.savez_compressed(PROFILES_NPZ, **profiles)
-        print(f"Saved {len(times)} profiles to {PROFILES_NPZ}")
+        if not quiet:
+            print(f"Saved {len(times)} profiles to {PROFILES_NPZ}")
 
