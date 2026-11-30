@@ -229,6 +229,17 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    **fb7 3-D runs killed (2026-11-30 ~06:27, when the user's systemd manager on wegc203106 stopped; Linger=no):**
    fb7_20190629 stopped at 14:40 UTC (simulated), fb7_20140818 at 15:57 UTC (Cu 40–42 %), no profiles.npz, no mp4.
    Snapshots (1 min) are there; the comparison scripts now rebuild θ₀ for such runs. Model now stops cleanly on SIGTERM.
+   Fix: `loginctl enable-linger sic` → Linger=yes (2026-11-30); long jobs from now on via `systemd-run --user`.
+   **fb7 3-D partial results (to 14 / 15 UTC, model at the lowest cell +11 m, no 2 m diagnostic yet):**
+   2019-06-29 (clear in model and ARA): BL θ within 0.4 K of ARA, BLH as ARA, 1–3 km within ±0.8 K; q_v 0.1–1 km 0.3–0.7 g/kg
+   MOISTER than ARA. Against WN: θ −1.0…−1.5 K, q_v −1.5…−2.3 g/kg at +11 m (≈ −0.5…−1 K, −1…−1.8 g/kg at 2 m) — the same
+   gap as ARA at 11 m, and it is there already at 05 UTC (WN 10.0, ARA 8.0 g/kg): inherited from the ARA initial state.
+   2014-08-18: BL θ −0.8…−1.6 K vs ARA from 09 UTC, growing; 1–3 km cold too (−0.2 → −0.9 K); BL 100–350 m deeper than ARA
+   after 12 UTC; q_v 0.1–1 km 0.3–0.8 g/kg drier. Low cloud 2 % at 11, 21–29 % at 13–15 UTC vs ARA lcc 5–23 % (tcc 23–61 %).
+   Against WN: θ −2.2…−3.1 K, q_v −1.1…−3.4 g/kg. At 05 UTC model = ARA = WN (7.7 g/kg); WN moistens to 10.9 g/kg by 08 UTC
+   (model 9.6, ARA 8.6) and keeps moistening to 12.3 at 14 UTC, while the model dries to 8.9 as its BL deepens. Model
+   SHF+LHF ≈ WN Rn (504 vs 482 W/m² at 11 UTC; ARA Rn 572 is 20 % above WN on this cloudy day): more surface energy is not
+   justified on 2014. The cold/dry 2014 BL looks like a BL that grows too deep into a too-cold 1–3 km layer.
    **fb8f (launcher `outputs/logs/launch/fb8f_server.sh`):** both days, adopted EF and EF + 0.2, with the 2 m diagnostic.
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
