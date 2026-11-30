@@ -159,7 +159,9 @@ Rules:
   `ICE_SEDIMENT=True` (2026-11-04, off by default; needs ICE_SCHEME): the ice part (1 − α(T)) q_c falls (`_sediment_cloud_ice`,
   implicit sweep, V = `ICE_VT_A` (ρq)^`ICE_VT_B` √(ρ_sfc/ρ) ≈ Heymsfield–Donner 1990, ~0.5 m/s for cirrus); θ kept, so it sublimates
   in sub-saturated air at the next adjustment (fall streaks); ice at the ground → graupel_sfc
-- `surface_layer.py` — M-O surface layer, optional cloud shading
+- `surface_layer.py` — M-O surface layer, optional cloud shading; 2 m diagnostic `diagnose_2m` (θ, q_v, T, RH at 2 m from the
+  first level and this step's u*, θ*, q*; stable z/L capped at 1; diagnostic only) → snapshots `sfc_theta2m`, `sfc_qv2m`,
+  `sfc_t2m`, `sfc_rh2m`, `sfc_ustar`, `sfc_obukhov_L`, profiles.npz area means `theta2m_mean` … (runs from 2026-11-30)
 - `lateral_bc.py` — `LATERAL_BC = "fringe"`: inflow/outflow in x on the periodic grid. The last
   FRINGE_WIDTH is relaxed toward a copy of the strip upstream of RECYCLE_X ([0, RECYCLE_X) = homogeneous
   fetch acting as its own precursor); flux patterns are confined to the test region in between

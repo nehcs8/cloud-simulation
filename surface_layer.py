@@ -149,6 +149,39 @@ def compute_friction_velocity(u_lowest: np.ndarray, v_lowest: np.ndarray,
     return u_star, L, theta_star
 
 
+Z_2M = 2.0   # m, height of the screen-level diagnostic (WegenerNet, synoptic stations)
+
+
+def diagnose_2m(s, z1, theta1, qv1, u_star, theta_star, q_star, pi1) -> None:
+    """
+    Screen-level (2 m) diagnostic, 2026-11-30: θ, q_v, T and RH at Z_2M above the ground from the lowest model level
+    (height z1 above the ground, θ1, q_v1, Exner π1) and the surface-layer scales of this step (u*, θ* = SHF/(ρ c_p u*)
+    as a temperature scale, q* = LHF/(ρ L_v u*)), with the Businger–Dyer ψ_h of this module:
+        θ(2 m) = θ1 + θ*_θ/κ · [ln(z1/2) − ψ_h(z1/L) + ψ_h(2/L)],  same for q_v,
+    θ*_θ = θ*/π1, L from the buoyancy flux (θ_v). Stored on the state as s.sfc_2m (dict of (nx, ny) maps:
+    theta2m, qv2m, t2m [K], rh2m [0–1], ustar [m/s], obukhov_L [m]); diagnostic only, nothing is fed back.
+    All arguments are (nx, ny) maps or scalars.
+    """
+    from microphysics import _q_sat
+    z1 = np.broadcast_to(np.asarray(z1, float), np.shape(theta1))
+    ths = theta_star / pi1
+    thv_flux = ths * (1.0 + 0.61 * qv1) + 0.61 * theta1 * q_star
+    with np.errstate(divide='ignore', invalid='ignore'):
+        L = -u_star**3 * theta1 * (1.0 + 0.61 * qv1) / (KAPPA * cfg.G * thv_flux)
+    L = np.where(np.abs(thv_flux) < 1e-8, 1e6, L)
+    # stable side limited to z/L ≤ 1: the linear ψ_h = −5 z/L of this module would make 2 m 10+ K colder than a 25 m
+    # first level on a calm night (z1/L ~ 50); 1 is the usual validity limit of the log-linear form
+    _, psi1 = stability_functions(np.minimum(z1 / L, 1.0))
+    _, psi2 = stability_functions(np.minimum(Z_2M / L, 1.0))
+    shape = (np.log(np.maximum(z1, 1e-3) / Z_2M) - psi1 + psi2) / KAPPA
+    theta2 = theta1 + ths * shape
+    qv2 = np.maximum(qv1 + q_star * shape, 0.0)
+    pi2 = pi1 + cfg.G / (cfg.CP * theta1) * (z1 - Z_2M)           # hydrostatic, from z1 down to 2 m
+    t2 = theta2 * pi2
+    s.sfc_2m = dict(theta2m=theta2, qv2m=qv2, t2m=t2, rh2m=qv2 / np.maximum(_q_sat(t2, pi2), 1e-10),
+                    ustar=np.broadcast_to(u_star, np.shape(theta1)).copy(), obukhov_L=L)
+
+
 def apply_surface_layer(s, g, dt: float, shf_map: np.ndarray, lhf_map: np.ndarray) -> None:
     """
     Apply Monin-Obukhov surface layer physics.
@@ -253,6 +286,7 @@ def apply_surface_layer(s, g, dt: float, shf_map: np.ndarray, lhf_map: np.ndarra
     # w'θ' = -u* * θ*  (sign convention: positive upward flux)
     # dθ/dt = -d(w'θ')/dz ≈ w'θ' / Δz at surface
     pi0_bot = s._pi0()[0, 0, k]
+    diagnose_2m(s, z_lowest, theta_abs_lowest, s.qv[:, :, k].copy(), u_star, theta_star, q_star, pi0_bot)
     dtheta = u_star * theta_star * dt / (dz * pi0_bot)
     s.theta[:, :, k] += dtheta
 
@@ -321,5 +355,6 @@ def _apply_surface_layer_terrain(s, g, dt: float, shf_map: np.ndarray, lhf_map: 
     s.v[Iv, Jv, ky] -= dt * ty / (s.rho0[ky] * np.where(ay_f > 0, ay_f, 1.0) * g.dz_face[ky])
 
     pi0 = s._pi0()[0, 0]
+    diagnose_2m(s, z_lowest, theta_abs_lowest, s.qv[I, J, kk], u_star, theta_star, q_star, pi0[kk])
     s.theta[I, J, kk] += u_star * theta_star * dt / (dz * pi0[kk])
     s.qv[I, J, kk] += u_star * q_star * dt / dz

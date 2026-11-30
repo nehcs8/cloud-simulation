@@ -111,6 +111,7 @@ class Simulation:
             'v': [],
             'w_var': [],  # w'^2
         }
+        self.profile_2m = {k: [] for k in ('theta2m', 'qv2m', 't2m', 'rh2m', 'ustar')}   # area means (surface_layer)
 
         # Create timestamped output directories (never overwrite)
         os.makedirs(OUTPUT_DIR, exist_ok=False)  # Fail if directory exists
@@ -643,6 +644,9 @@ class Simulation:
             prof_qv    = s.qv.mean(axis=(0, 1)).astype(np.float32),
             prof_theta = s.theta.mean(axis=(0, 1)).astype(np.float32),
             prof_w     = (0.5 * (s.w[:,:,:-1] + s.w[:,:,1:])).mean(axis=(0, 1)).astype(np.float32),
+            # 2 m diagnostic of the surface layer (surface_layer.diagnose_2m), (nx, ny)
+            **({f'sfc_{k}': v.astype(np.float32) for k, v in s.sfc_2m.items()}
+               if getattr(s, 'sfc_2m', None) is not None else {}),
             # inflow reference of open boundaries (OPEN_INFLOW_REF = "mean"; sounding otherwise)
             **({f'open_ref_{k}': v.astype(np.float32) for k, v in s.open_ref.items()}
                if getattr(s, 'open_ref', None) is not None else {}),
@@ -687,6 +691,9 @@ class Simulation:
         self.profile_data['u'].append(u_prof.astype(np.float32))
         self.profile_data['v'].append(v_prof.astype(np.float32))
         self.profile_data['w_var'].append(w_var_prof.astype(np.float32))
+        d2 = getattr(s, 'sfc_2m', None)
+        for k in self.profile_2m:
+            self.profile_2m[k].append(float(np.mean(d2[k])) if d2 is not None else np.nan)
         self._write_micro_budget()
 
     def _write_micro_budget(self) -> None:
@@ -716,6 +723,7 @@ class Simulation:
             'u': np.array(self.profile_data['u']),
             'v': np.array(self.profile_data['v']),
             'w_var': np.array(self.profile_data['w_var']),
+            **{f'{k}_mean': np.array(v) for k, v in self.profile_2m.items()},   # 2 m diagnostic, area means
         }
 
         np.savez_compressed(PROFILES_NPZ, **profiles)

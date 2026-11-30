@@ -218,6 +218,10 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
      BL entrains too much dry air (too deep: 1.7 km vs ARA 1.3–1.4 km; no observed BL depth yet), or moist advection in
      the lowest few hundred m (ARA +0.15 g/kg/h, but advbl brought back the deck). To compare like with like, the model
      needs a 2 m T/q diagnostic (Monin–Obukhov from its own fluxes and u*) instead of the 25 m level.
+   **2 m diagnostic added (2026-11-30, `surface_layer.diagnose_2m`):** for SHF 150 / LHF 300 W/m², u* 0.3, it puts 2 m
+   0.55 K warmer and 0.44 g/kg moister than a 25 m first level (L ≈ −4 m), about half the 1–1.5 K and 1–1.5 g/kg I guessed
+   above. A 30-min flat check at 10 UTC gave +0.85 K and +0.6 g/kg. So the fb7f dry bias against WegenerNet is larger than
+   estimated above: ~2–3 g/kg for fb7f_rn10 at midday. `compare_feldbach_wegenernet.py` uses the 2 m values when a run has them.
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
    from WegenerNet (station T, q, wind, radiation, soil moisture) or a simple land-surface model — the plan from the start.

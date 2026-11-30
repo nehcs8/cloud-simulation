@@ -244,6 +244,47 @@ def test_surface_stress():
     return test_pass
 
 
+def test_diagnose_2m():
+    """
+    2 m diagnostic (surface_layer.diagnose_2m, 2026-11-30): equals the first level without fluxes; with daytime
+    fluxes 2 m is warmer and moister than 25 m by the log-profile amount (neutral check against the closed form,
+    unstable smaller than neutral); at night (downward heat flux) 2 m is colder.
+    """
+    from surface_layer import diagnose_2m, Z_2M
+
+    class S:
+        pass
+
+    print("TEST 5: 2 m diagnostic")
+    s, ok = S(), True
+    th1, q1, pi1, z1 = np.full((2, 2), 300.0), np.full((2, 2), 0.010), 0.99, 25.0
+    us = np.full((2, 2), 0.3)
+    diagnose_2m(s, z1, th1, q1, us, 0.0 * us, 0.0 * us, pi1)
+    ok &= np.allclose(s.sfc_2m["theta2m"], th1) and np.allclose(s.sfc_2m["qv2m"], q1)
+    ok &= 0.0 < float(s.sfc_2m["rh2m"][0, 0]) < 1.0
+    # near-neutral: tiny fluxes → ψ ≈ 0, Δθ = θ*/π/κ · ln(z1/2)
+    ts, qs = 1e-4, 1e-8
+    diagnose_2m(s, z1, th1, q1, us, ts + 0 * us, qs + 0 * us, pi1)
+    dn = ts / pi1 / KAPPA * np.log(z1 / Z_2M)
+    ok &= abs(float(s.sfc_2m["theta2m"][0, 0] - 300.0) - dn) < 1e-2 * dn
+    # daytime: SHF 150, LHF 300 W/m² at u* 0.3, ρ 1.15
+    rho = 1.15
+    ts, qs = 150.0 / (rho * cfg.CP * 0.3), 300.0 / (rho * cfg.LV * 0.3)
+    diagnose_2m(s, z1, th1, q1, us, ts + 0 * us, qs + 0 * us, pi1)
+    dth, dq = float(s.sfc_2m["theta2m"][0, 0] - 300.0), float(s.sfc_2m["qv2m"][0, 0] - 0.010)
+    dth_neutral = ts / pi1 / KAPPA * np.log(z1 / Z_2M)
+    print(f"  day (SHF 150, LHF 300, u* 0.3): θ2m − θ25m = {dth:+.2f} K (neutral {dth_neutral:+.2f}), "
+          f"q2m − q25m = {1e3*dq:+.2f} g/kg, L = {float(s.sfc_2m['obukhov_L'][0, 0]):.1f} m")
+    ok &= 0.0 < dth < dth_neutral and dq > 0.0 and float(s.sfc_2m["obukhov_L"][0, 0]) < 0.0
+    # night: SHF −20 W/m², u* 0.1 → 2 m colder, L > 0
+    ts = -20.0 / (rho * cfg.CP * 0.1)
+    diagnose_2m(s, z1, th1, q1, 0.1 + 0 * us, ts + 0 * us, 0 * us, pi1)
+    print(f"  night (SHF −20, u* 0.1): θ2m − θ25m = {float(s.sfc_2m['theta2m'][0, 0] - 300.0):+.2f} K")
+    ok &= float(s.sfc_2m["theta2m"][0, 0]) < 300.0 and float(s.sfc_2m["obukhov_L"][0, 0]) > 0.0
+    print(f"  {'PASS' if ok else 'FAIL'}")
+    return bool(ok)
+
+
 if __name__ == "__main__":
     print()
     print("╔" + "═" * 68 + "╗")
@@ -260,6 +301,7 @@ if __name__ == "__main__":
     results.append(("Stability functions", test_stability_functions()))
     results.append(("Friction velocity", test_friction_velocity()))
     results.append(("Neutral limit", test_neutral_limit()))
+    results.append(("2 m diagnostic", test_diagnose_2m()))
     results.append(("Surface stress", test_surface_stress()))
 
     # Summary

@@ -4,14 +4,14 @@ Near-surface check of Feldbach runs against WegenerNet (and ARA) — 2026-11-29.
 Hourly table + figure of the area means near the ground, for one or more runs of the same day:
   θ  [K]    WegenerNet 2 m (T_zTerrain_avg, the 200 m grid at the real terrain) | ARA sfc t (the extraction's surface-file
             t at ARA's orography: by its diurnal range most likely the skin temperature, not 2 m air — 3 K below ARA's
-            25 m θ at 05 UTC, 4 K above it at 07–11 UTC on 2014-08-18) | ARA at ground + Δz | model lowest fluid
-            level (Δz = its mean height above the local ground)
-  q_v [g/kg] WegenerNet 2 m (from RH_avg, T, p) | ARA at ground + Δz | model lowest level
+            25 m θ at 05 UTC, 4 K above it at 07–11 UTC on 2014-08-18) | ARA at ground + Δz | model 2 m (diagnostic,
+            runs from 2026-11-30 on) or else its lowest fluid level (Δz = its mean height above the local ground)
+  q_v [g/kg] WegenerNet 2 m (from RH_avg, T, p) | ARA at ground + Δz | model 2 m or lowest level
   Rn [W/m²] WegenerNet net radiation (one reference station) | ARA hourly net radiation | model forcing SHF + LHF
 θ and q_v (not T) so that the different ground heights (WegenerNet terrain, ARA's smooth orography, the model's
 ground) matter much less: in a daytime mixed layer both are nearly constant with height. They do not remove the
-surface-layer gradient between 2 m and the model's first level (25 m in a 50 m grid); expect the model's first level to be
-somewhat cooler than WegenerNet 2 m by day (superadiabatic surface layer) and warmer at night.
+surface-layer gradient between 2 m and the model's first level (25 m in a 50 m grid): for older runs without the 2 m
+diagnostic expect the first level to be cooler and drier than WegenerNet 2 m by day (2014-08-18 noon: ~0.5 K, ~0.4 g/kg).
 WegenerNet pressure: P_z300m_RefStation (station pressure reduced to 300 m a.s.l.) taken hydrostatically to the
 height --wn-z (default: ARA's mean orography over the domain).
 
@@ -95,10 +95,16 @@ def hourly(hours, x, h):
 
 
 def model_surface(run, hours, t0):
-    """Per hour: area-mean θ, q_v in the lowest fluid cell; its mean height above the local ground [m]."""
+    """
+    Per hour: the model's near-surface area-mean θ, q_v; the mean height of the lowest fluid cell above the local ground
+    [m]; and which level the values are at. Runs from 2026-11-30 on have the 2 m diagnostic (surface_layer.diagnose_2m,
+    profiles.npz theta2m_mean / qv2m_mean): hourly means of it over (h−0.5, h+0.5], label "2 m". Older runs: the
+    lowest fluid cell at the full hour, label "+<Δz> m".
+    """
     snaps = {int(round(float(re.search(r"snap_(\d+)", f).group(1)))): f
              for f in glob.glob(os.path.join(run, "snapshots", "snap_*.npz"))}
     prof = np.load(os.path.join(run, "profiles.npz"))
+    use_2m = "theta2m_mean" in prof.files and np.isfinite(prof["theta2m_mean"]).any()
     s0 = np.load(snaps[0])
     theta0 = prof["theta"][0] - s0["theta"].mean(axis=(0, 1))
     z = s0["z"].astype(float)
@@ -112,13 +118,20 @@ def model_surface(run, hours, t0):
         dz_agl = float(z[0])
     I, J = np.indices(ks.shape)
     out = {}
+    if use_2m:
+        ph = t0 + prof["times"] / 3600.0
+        for h in hours:
+            m = (ph > h - 0.5) & (ph <= h + 0.5)
+            if m.any():
+                out[h] = dict(theta=float(np.nanmean(prof["theta2m_mean"][m])), qv=float(np.nanmean(prof["qv2m_mean"][m])))
+        return out, dz_agl, "2 m"
     for h in hours:
         ts = int(round((h - t0) * 3600))
         if ts not in snaps:
             continue
         s = np.load(snaps[ts])
         out[h] = dict(theta=float(np.mean(s["theta"][I, J, ks] + theta0[ks])), qv=float(np.mean(s["qv"][I, J, ks])))
-    return out, dz_agl
+    return out, dz_agl, f"+{dz_agl:.0f} m"
 
 
 def model_flux(run, hours):
@@ -192,16 +205,16 @@ def main():
         rn_ara = max(ara["sfc_ssr_1h"][k] + ara["sfc_str_1h"][k], 0.0) if k is not None else np.nan
         rows.append(dict(h=h, th_wn=th_wn, Tsd=hourly(whr, wTsd, h), th_ara2=th_ara2, th_araz=th_araz, q_wn=q_wn,
                          q_araz=q_araz, rn_wn=hourly(whr, wrn, h), rn_ara=rn_ara,
-                         m=[(r[1].get(h, {}).get("theta", np.nan), r[1].get(h, {}).get("qv", np.nan), r[3][h])
+                         m=[(r[1].get(h, {}).get("theta", np.nan), r[1].get(h, {}).get("qv", np.nan), r[4][h])
                             for r in runs]))
 
     names = [r[0] for r in runs]
     lines = [f"Near-surface area means, {date}: WegenerNet L2 (200 m grid) vs ARA vs model "
              f"({', '.join(names)})",
              f"θ, q_v: WN at 2 m (p from P_z300m_RefStation taken to {wn_z:.0f} m a.s.l.), ARA sfc t = skin? (orography "
-             f"{orog:.0f} m), ARA and model at Δz = {dz:.0f} m above the ground. Rn: WN one reference station, ARA "
+             f"{orog:.0f} m), ARA at Δz = {dz:.0f} m above the ground, model at the level in each header. Rn: WN one reference station, ARA "
              f"area mean, model = forcing SHF+LHF.", ""]
-    mh = "".join(f" | θ M−WN  q_v M   SHF+LHF  ({n})" for n in names)
+    mh = "".join(f" | θ M−WN  q_v M   SHF+LHF  ({r[0]}, {r[3]})" for r in runs)
     lines.append("UTC | θ WN 2m (sd) ARA sfc ARA Δz [K] | q_v WN 2m  ARA Δz [g/kg] | Rn WN  ARA [W/m²]" + mh)
     for r in rows:
         s = (f"{r['h']:02d}  | {r['th_wn']:6.2f} ({r['Tsd']:3.1f}) {r['th_ara2']:6.2f} {r['th_araz']:6.2f}      | "
@@ -233,8 +246,8 @@ def main():
     ax[2].plot(hh, col("rn_ara"), "s--", color="tab:gray", label="ARA Rn (area mean)")
     for j, n in enumerate(names):
         c = f"C{j}"
-        ax[0].plot(hh, [r["m"][j][0] for r in rows], "o-", color=c, label=f"{n} +{dz:.0f} m")
-        ax[1].plot(hh, [1e3 * r["m"][j][1] for r in rows], "o-", color=c, label=n)
+        ax[0].plot(hh, [r["m"][j][0] for r in rows], "o-", color=c, label=f"{n} {runs[j][3]}")
+        ax[1].plot(hh, [1e3 * r["m"][j][1] for r in rows], "o-", color=c, label=f"{n} {runs[j][3]}")
         ax[2].plot(hh, [r["m"][j][2] for r in rows], "-", color=c, label=f"{n} SHF+LHF")
     for x, t in zip(ax, ["θ [K]", "q_v [g/kg]", "[W/m²]"]):
         x.set_xlabel("UTC")
