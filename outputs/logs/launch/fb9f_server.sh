@@ -41,4 +41,6 @@ for pair in "fb9f_20190629_ef05 fb9f_20190629_rn11_ef06" "fb9f_20140818_ef06 fb9
         > outputs/logs/compare_wn_$1.log 2>&1 && echo "$(date '+%F %T') WegenerNet comparison $1 + $2 done" \
         || echo "$(date '+%F %T') WegenerNet comparison $1 FAILED, see outputs/logs/compare_wn_$1.log"
 done
+# runs off /home: to /data/reloclim/sic/runs, symlinks left in runs/ (scripts/archive_run.sh)
+bash scripts/archive_run.sh $(for t in fb9f_20190629_ef05 fb9f_20190629_rn11_ef06 fb9f_20140818_ef06 fb9f_20140818_ef07; do lastrun $t; done)
 echo "$(date '+%F %T') all done"
