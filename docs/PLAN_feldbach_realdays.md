@@ -254,6 +254,16 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    (fluxes are prescribed). Fix with a flat before/after pair before the next 3-D runs.
    **fb9f (launcher `outputs/logs/launch/fb9f_server.sh`, systemd-run):** clean 2 m reruns of the adopted cases, 2019 with
    FB_RN_FRAC 1.1 + EF 0.6, 2014 with EF 0.7.
+   **fb9f results (2026-12-06, fixed 2 m diagnostic, model 2 m vs WN 2 m):**
+   2019-06-29: EF 0.5: θ within ±0.5 K of WN at 06–15 UTC, q_v 1.5–2.2 g/kg dry. RN 1.1 + EF 0.6 (same SHF by construction,
+   LHF +45 %, SHF+LHF ≈ 0.95 × WN-station Rn): θ unchanged (±0.1 K), q_v gap 0.7–1.1 g/kg — about the gap already there at
+   05 UTC (WN 9.96, model 8.5–8.7): the model keeps but does not grow the initial ARA dryness. 16–17 UTC +0.9…+1.9 K: the
+   forcing still has 90–180 W/m² while the WN Rn is ~0 (ARA Rn 135 W/m² at 17 UTC) — evening flux too large.
+   2014-08-18: EF 0.6: θ −0.9…−2.0 K (worst 07–09 UTC), q_v gap 0.3 → 3.1 g/kg (grows all day); EF 0.7 trades 1.3 K for
+   1.2 g/kg (θ −2.3…−3.0 K, q_v −0.3…−1.9). WN 2 m moist static energy rises ~25 kJ/kg from 05 to 14 UTC, the model's ~15
+   with SHF+LHF ≈ WN Rn: the missing energy is not a surface-flux amount; the BL spreads it over too deep a layer (flat
+   BLH ~1700 vs ARA ~1300 m) and/or WN 2 m sees moisture ARA lacks too (ARA 25 m is as dry as the model).
+   → adopt FB_RN_FRAC 1.1, EF 0.6 for 2019-06-29; 2014 next: BL depth (subsidence/stability above the BL), not EF.
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
    from WegenerNet (station T, q, wind, radiation, soil moisture) or a simple land-surface model — the plan from the start.
