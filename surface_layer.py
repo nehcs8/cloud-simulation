@@ -152,34 +152,62 @@ def compute_friction_velocity(u_lowest: np.ndarray, v_lowest: np.ndarray,
 Z_2M = 2.0   # m, height of the screen-level diagnostic (WegenerNet, synoptic stations)
 
 
-def diagnose_2m(s, z1, theta1, qv1, u_star, theta_star, q_star, pi1) -> None:
+def _psi_unclipped(zeta):
+    """Businger–Dyer/Paulson ψ_m, ψ_h without the ±10 clip of stability_functions (the 2 m diagnostic needs ψ at
+    z1/L and 2/L that differ even in free convection; clipping both to −10 makes them equal). Stable side z/L ≤ 1."""
+    zeta = np.minimum(np.asarray(zeta, float), 1.0)
+    x = (1.0 - 16.0 * np.minimum(zeta, 0.0)) ** 0.25
+    psi_m = np.where(zeta < 0, 2 * np.log((1 + x) / 2) + np.log((1 + x**2) / 2) - 2 * np.arctan(x) + np.pi / 2,
+                     -5.0 * zeta)
+    psi_h = np.where(zeta < 0, 2 * np.log((1 + x**2) / 2), -5.0 * zeta)
+    return psi_m, psi_h
+
+
+def diagnose_2m(s, z1, theta1, qv1, u1, wth, wq, pi1, zi=1000.0, n_iter=30) -> None:
     """
-    Screen-level (2 m) diagnostic, 2026-11-30: θ, q_v, T and RH at Z_2M above the ground from the lowest model level
-    (height z1 above the ground, θ1, q_v1, Exner π1) and the surface-layer scales of this step (u*, θ* = SHF/(ρ c_p u*)
-    as a temperature scale, q* = LHF/(ρ L_v u*)), with the Businger–Dyer ψ_h of this module:
-        θ(2 m) = θ1 + θ*_θ/κ · [ln(z1/2) − ψ_h(z1/L) + ψ_h(2/L)],  same for q_v,
-    θ*_θ = θ*/π1, L from the buoyancy flux (θ_v). Stored on the state as s.sfc_2m (dict of (nx, ny) maps:
-    theta2m, qv2m, t2m [K], rh2m [0–1], ustar [m/s], obukhov_L [m]); diagnostic only, nothing is fed back.
-    All arguments are (nx, ny) maps or scalars.
+    Screen-level (2 m) diagnostic: θ, q_v, T and RH at Z_2M above the ground from the lowest model level (height z1
+    above the ground, θ1, q_v1, horizontal wind speed u1, Exner π1) and the prescribed surface fluxes
+    wth = w'θ' [K m/s, potential temperature, i.e. SHF/(ρ c_p π1)] and wq = w'q' [kg/kg m/s].
+    Own Monin–Obukhov solution (fixed point in u*, L), independent of the u* used for the surface stress:
+        U = sqrt(u1² + (w*)²), w* = (g/θ_v · w'θ_v' · zi)^(1/3) (Beljaars 1995 convective gustiness, zi = 1 km),
+        u* = κ U / [ln(z1/z0m) − ψ_m(z1/L) + ψ_m(z0m/L)],  L = −u*³ θ_v / (κ g w'θ_v'),
+        θ(2 m) = θ1 + w'θ'/(κ u*) · [ln(z1/2) − ψ_h(z1/L) + ψ_h(2/L)],  same for q_v,
+    ψ unclipped on the unstable side (free-convection limit finite), stable z/L ≤ 1.
+    2026-12-06: replaces the first version (2026-11-30), which used the stress u* — that collapses to ~κU/ln(z/z0)
+    in light wind (0.04 m/s at 0.5 m/s) and, with a dimensionally wrong L and ψ clipped at ±10, gave 2 m 5–30 K
+    above the first level on calm mornings.
+    Stored as s.sfc_2m (dict of (nx, ny) maps: theta2m, qv2m, t2m [K], rh2m [0–1], ustar [m/s], obukhov_L [m]);
+    diagnostic only, nothing is fed back.
     """
     from microphysics import _q_sat
-    z1 = np.broadcast_to(np.asarray(z1, float), np.shape(theta1))
-    ths = theta_star / pi1
-    thv_flux = ths * (1.0 + 0.61 * qv1) + 0.61 * theta1 * q_star
-    with np.errstate(divide='ignore', invalid='ignore'):
-        L = -u_star**3 * theta1 * (1.0 + 0.61 * qv1) / (KAPPA * cfg.G * thv_flux)
-    L = np.where(np.abs(thv_flux) < 1e-8, 1e6, L)
-    # stable side limited to z/L ≤ 1: the linear ψ_h = −5 z/L of this module would make 2 m 10+ K colder than a 25 m
-    # first level on a calm night (z1/L ~ 50); 1 is the usual validity limit of the log-linear form
-    _, psi1 = stability_functions(np.minimum(z1 / L, 1.0))
-    _, psi2 = stability_functions(np.minimum(Z_2M / L, 1.0))
-    shape = (np.log(np.maximum(z1, 1e-3) / Z_2M) - psi1 + psi2) / KAPPA
-    theta2 = theta1 + ths * shape
-    qv2 = np.maximum(qv1 + q_star * shape, 0.0)
+    shp = np.shape(theta1)
+    z1 = np.broadcast_to(np.asarray(z1, float), shp)
+    thv1 = theta1 * (1.0 + 0.61 * qv1)
+    wthv = wth * (1.0 + 0.61 * qv1) + 0.61 * theta1 * wq
+    wstar = np.cbrt(np.maximum(cfg.G / thv1 * wthv * zi, 0.0))
+    U = np.sqrt(np.asarray(u1, float)**2 + wstar**2 + 0.01)     # + 0.1 m/s floor
+    lnm = np.log(np.maximum(z1, 2 * Z0_M) / Z0_M)
+    u_star = KAPPA * U / lnm
+    L = np.full(shp, 1e6)
+    for _ in range(n_iter):
+        with np.errstate(divide='ignore', invalid='ignore'):
+            L = np.where(np.abs(wthv) < 1e-8, 1e6, -u_star**3 * thv1 / (KAPPA * cfg.G * wthv))
+        pm1, _ = _psi_unclipped(z1 / L)
+        pm0, _ = _psi_unclipped(Z0_M / L)
+        u_new = KAPPA * U / np.maximum(lnm - pm1 + pm0, 0.5)
+        if np.max(np.abs(u_new - u_star)) < 1e-5:
+            u_star = u_new
+            break
+        u_star = 0.5 * (u_star + u_new)
+    _, ph1 = _psi_unclipped(z1 / L)
+    _, ph2 = _psi_unclipped(Z_2M / L)
+    shape = np.maximum(np.log(np.maximum(z1, Z_2M) / Z_2M) - ph1 + ph2, 0.0) / (KAPPA * u_star)
+    theta2 = theta1 + wth * shape
+    qv2 = np.maximum(qv1 + wq * shape, 0.0)
     pi2 = pi1 + cfg.G / (cfg.CP * theta1) * (z1 - Z_2M)           # hydrostatic, from z1 down to 2 m
     t2 = theta2 * pi2
     s.sfc_2m = dict(theta2m=theta2, qv2m=qv2, t2m=t2, rh2m=qv2 / np.maximum(_q_sat(t2, pi2), 1e-10),
-                    ustar=np.broadcast_to(u_star, np.shape(theta1)).copy(), obukhov_L=L)
+                    ustar=u_star, obukhov_L=L)
 
 
 def apply_surface_layer(s, g, dt: float, shf_map: np.ndarray, lhf_map: np.ndarray) -> None:
@@ -286,7 +314,8 @@ def apply_surface_layer(s, g, dt: float, shf_map: np.ndarray, lhf_map: np.ndarra
     # w'θ' = -u* * θ*  (sign convention: positive upward flux)
     # dθ/dt = -d(w'θ')/dz ≈ w'θ' / Δz at surface
     pi0_bot = s._pi0()[0, 0, k]
-    diagnose_2m(s, z_lowest, theta_abs_lowest, s.qv[:, :, k].copy(), u_star, theta_star, q_star, pi0_bot)
+    diagnose_2m(s, z_lowest, theta_abs_lowest, s.qv[:, :, k].copy(), u_mag, shf_map / (rho_sfc * cfg.CP * pi0_bot),
+                lhf_map / (rho_sfc * cfg.LV), pi0_bot)
     dtheta = u_star * theta_star * dt / (dz * pi0_bot)
     s.theta[:, :, k] += dtheta
 
@@ -355,6 +384,7 @@ def _apply_surface_layer_terrain(s, g, dt: float, shf_map: np.ndarray, lhf_map: 
     s.v[Iv, Jv, ky] -= dt * ty / (s.rho0[ky] * np.where(ay_f > 0, ay_f, 1.0) * g.dz_face[ky])
 
     pi0 = s._pi0()[0, 0]
-    diagnose_2m(s, z_lowest, theta_abs_lowest, s.qv[I, J, kk], u_star, theta_star, q_star, pi0[kk])
+    diagnose_2m(s, z_lowest, theta_abs_lowest, s.qv[I, J, kk], u_mag, shf_map / (rho_sfc * cfg.CP * pi0[kk]),
+                lhf_map / (rho_sfc * cfg.LV), pi0[kk])
     s.theta[I, J, kk] += u_star * theta_star * dt / (dz * pi0[kk])
     s.qv[I, J, kk] += u_star * q_star * dt / dz

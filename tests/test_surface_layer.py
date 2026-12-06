@@ -246,41 +246,53 @@ def test_surface_stress():
 
 def test_diagnose_2m():
     """
-    2 m diagnostic (surface_layer.diagnose_2m, 2026-11-30): equals the first level without fluxes; with daytime
-    fluxes 2 m is warmer and moister than 25 m by the log-profile amount (neutral check against the closed form,
-    unstable smaller than neutral); at night (downward heat flux) 2 m is colder.
+    2 m diagnostic (surface_layer.diagnose_2m, own MO solution with convective gustiness, 2026-12-06): equals the
+    first level without fluxes; near-neutral (strong wind, tiny flux) matches the log law; daytime 2 m warmer and
+    moister than 25 m but by less than neutral; a calm convective morning stays bounded (the first version gave
+    +5…+30 K there); at night 2 m is colder.
     """
-    from surface_layer import diagnose_2m, Z_2M
+    from surface_layer import diagnose_2m, Z_2M, _psi_unclipped
 
     class S:
         pass
 
     print("TEST 5: 2 m diagnostic")
     s, ok = S(), True
-    th1, q1, pi1, z1 = np.full((2, 2), 300.0), np.full((2, 2), 0.010), 0.99, 25.0
-    us = np.full((2, 2), 0.3)
-    diagnose_2m(s, z1, th1, q1, us, 0.0 * us, 0.0 * us, pi1)
+    rho, pi1, z1 = 1.15, 0.99, 25.0
+    th1, q1, one = np.full((2, 2), 300.0), np.full((2, 2), 0.010), np.ones((2, 2))
+    flux = lambda shf, lhf: (shf / (rho * cfg.CP * pi1) * one, lhf / (rho * cfg.LV) * one)
+    d = lambda: (float(s.sfc_2m["theta2m"][0, 0] - 300.0), 1e3 * float(s.sfc_2m["qv2m"][0, 0] - 0.010))
+    diagnose_2m(s, z1, th1, q1, 3.0 * one, 0 * one, 0 * one, pi1)
     ok &= np.allclose(s.sfc_2m["theta2m"], th1) and np.allclose(s.sfc_2m["qv2m"], q1)
     ok &= 0.0 < float(s.sfc_2m["rh2m"][0, 0]) < 1.0
-    # near-neutral: tiny fluxes → ψ ≈ 0, Δθ = θ*/π/κ · ln(z1/2)
-    ts, qs = 1e-4, 1e-8
-    diagnose_2m(s, z1, th1, q1, us, ts + 0 * us, qs + 0 * us, pi1)
-    dn = ts / pi1 / KAPPA * np.log(z1 / Z_2M)
-    ok &= abs(float(s.sfc_2m["theta2m"][0, 0] - 300.0) - dn) < 1e-2 * dn
-    # daytime: SHF 150, LHF 300 W/m² at u* 0.3, ρ 1.15
-    rho = 1.15
-    ts, qs = 150.0 / (rho * cfg.CP * 0.3), 300.0 / (rho * cfg.LV * 0.3)
-    diagnose_2m(s, z1, th1, q1, us, ts + 0 * us, qs + 0 * us, pi1)
-    dth, dq = float(s.sfc_2m["theta2m"][0, 0] - 300.0), float(s.sfc_2m["qv2m"][0, 0] - 0.010)
-    dth_neutral = ts / pi1 / KAPPA * np.log(z1 / Z_2M)
-    print(f"  day (SHF 150, LHF 300, u* 0.3): θ2m − θ25m = {dth:+.2f} K (neutral {dth_neutral:+.2f}), "
-          f"q2m − q25m = {1e3*dq:+.2f} g/kg, L = {float(s.sfc_2m['obukhov_L'][0, 0]):.1f} m")
-    ok &= 0.0 < dth < dth_neutral and dq > 0.0 and float(s.sfc_2m["obukhov_L"][0, 0]) < 0.0
-    # night: SHF −20 W/m², u* 0.1 → 2 m colder, L > 0
-    ts = -20.0 / (rho * cfg.CP * 0.1)
-    diagnose_2m(s, z1, th1, q1, 0.1 + 0 * us, ts + 0 * us, 0 * us, pi1)
-    print(f"  night (SHF −20, u* 0.1): θ2m − θ25m = {float(s.sfc_2m['theta2m'][0, 0] - 300.0):+.2f} K")
-    ok &= float(s.sfc_2m["theta2m"][0, 0]) < 300.0 and float(s.sfc_2m["obukhov_L"][0, 0]) > 0.0
+    # near-neutral: 10 m/s, 1 W/m² → Δθ = w'θ'/(κ u*) ln(z1/2), u* = κU/ln(z1/z0)
+    wth, wq = flux(1.0, 0.0)
+    diagnose_2m(s, z1, th1, q1, 10.0 * one, wth, wq, pi1)
+    us = KAPPA * 10.0 / np.log(z1 / Z0_M)
+    dn = float(wth[0, 0]) / (KAPPA * us) * np.log(z1 / Z_2M)
+    ok &= abs(d()[0] - dn) < 0.02 * dn
+    # daytime, 3 m/s: SHF 150, LHF 300 W/m²
+    wth, wq = flux(150.0, 300.0)
+    diagnose_2m(s, z1, th1, q1, 3.0 * one, wth, wq, pi1)
+    dth, dq = d(); us = float(s.sfc_2m["ustar"][0, 0])
+    dneut = float(wth[0, 0]) / (KAPPA * us) * np.log(z1 / Z_2M)
+    print(f"  day 3 m/s (SHF 150, LHF 300): θ2m − θ25m = {dth:+.2f} K (neutral at the same u* {dneut:+.2f}), "
+          f"q2m − q25m = {dq:+.2f} g/kg, u* = {us:.2f}, L = {float(s.sfc_2m['obukhov_L'][0, 0]):.1f} m")
+    ok &= 0.0 < dth < dneut and dq > 0.0 and float(s.sfc_2m["obukhov_L"][0, 0]) < 0.0
+    # calm convective morning: 0.2 m/s, SHF 200, LHF 300 → bounded by free convection (a few K at most)
+    wth, wq = flux(200.0, 300.0)
+    diagnose_2m(s, z1, th1, q1, 0.2 * one, wth, wq, pi1)
+    dth, dq = d()
+    print(f"  calm 0.2 m/s (SHF 200, LHF 300): θ2m − θ25m = {dth:+.2f} K, q2m − q25m = {dq:+.2f} g/kg, "
+          f"u* = {float(s.sfc_2m['ustar'][0, 0]):.2f}")
+    ok &= 0.0 < dth < 3.0 and 0.0 < dq < 2.0
+    # ψ unclipped: ψ_h(z1/L) ≠ ψ_h(2/L) in free convection
+    ok &= float(_psi_unclipped(-500.0)[1]) > float(_psi_unclipped(-40.0)[1]) + 1.0
+    # night: SHF −20 W/m², 2 m/s → 2 m colder, L > 0
+    wth, wq = flux(-20.0, 0.0)
+    diagnose_2m(s, z1, th1, q1, 2.0 * one, wth, wq, pi1)
+    print(f"  night 2 m/s (SHF −20): θ2m − θ25m = {d()[0]:+.2f} K")
+    ok &= d()[0] < 0.0 and float(s.sfc_2m["obukhov_L"][0, 0]) > 0.0
     print(f"  {'PASS' if ok else 'FAIL'}")
     return bool(ok)
 

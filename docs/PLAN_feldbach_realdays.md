@@ -241,6 +241,19 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    SHF+LHF ≈ WN Rn (504 vs 482 W/m² at 11 UTC; ARA Rn 572 is 20 % above WN on this cloudy day): more surface energy is not
    justified on 2014. The cold/dry 2014 BL looks like a BL that grows too deep into a too-cold 1–3 km layer.
    **fb8f (launcher `outputs/logs/launch/fb8f_server.sh`):** both days, adopted EF and EF + 0.2, with the 2 m diagnostic.
+   **fb8f results (2026-11-30):** the 2 m diagnostic was wrong in light wind (morning 2 m up to +11 K, +5 g/kg above
+   WN): it used the stress u* (≈ κU/ln(z/z0), 0.04 m/s at 0.5 m/s) with a dimensionally wrong L and ψ clipped at ±10.
+   Fixed 2026-12-06 (own MO solution with Beljaars convective gustiness, unclipped ψ; calm SHF 200 → +0.85 K, 3 m/s
+   SHF 150/LHF 300 → +0.9 K, +0.7 g/kg). Midday (11–15 UTC, u* larger, values roughly usable): 2019 EF 0.5 θ ≈ WN
+   (+0.2…+0.5 K) but q_v 1.7–2.3 g/kg dry; EF 0.7 q_v only 0.4–0.6 dry but θ 1.6–2.1 K cold → neither EF fits both:
+   too little total energy on 2019 (ARA Rn ~10 % < WN, ×0.9). 2014 EF 0.6 θ −1.2…−1.5 K, q_v −2.6…−3.2; EF 0.8 θ −4.5…−5 K,
+   q_v −0.3…−0.7, fog/deck 99–100 % at 07–08 UTC and 60–95 % after 15 UTC, BL 500 m shallower than ARA → EF can't fix 2014.
+   ARA comparison of flat 2014 EF 0.6: BL −0.6…−1.3 K, 1–3 km cooling to −1.1 K by 16 UTC, BL 1677 m vs ARA ~1300 m.
+   **Open (pre-existing):** compute_friction_velocity uses L = −u*³θ/(κgθ*) with θ* in K (should be u*²), and no
+   gustiness: u* (stress) is too small in light wind and wrong in strongly unstable air. Affects only the surface drag
+   (fluxes are prescribed). Fix with a flat before/after pair before the next 3-D runs.
+   **fb9f (launcher `outputs/logs/launch/fb9f_server.sh`, systemd-run):** clean 2 m reruns of the adopted cases, 2019 with
+   FB_RN_FRAC 1.1 + EF 0.6, 2014 with EF 0.7.
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
    from WegenerNet (station T, q, wind, radiation, soil moisture) or a simple land-surface model — the plan from the start.
