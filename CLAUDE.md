@@ -54,7 +54,9 @@ Rules:
   `~/cloud-simulation` (local disk), finished runs → `/data/reloclim/sic/runs`. Keep /home as empty as possible: every server
   launcher ends with `bash scripts/archive_run.sh <runs…>` (after its comparisons): rsync to the archive, file-count check,
   delete, symlink left in runs/. Download archived runs from `/data/reloclim/sic/runs/<run>` (rsync copies the symlink
-  itself otherwise). No pyvista in the server venv: render mp4s on the laptop, then thin the archive copy. nohup jobs were
+  itself otherwise). 3-D runs are finished ON the server with `bash scripts/server_finish.sh RUN NAME.mp4 [threads]`:
+  mp4 from the 1-min snapshots (headless: EGL, then OSMesa), thin to 300 s, mp4 copied into the run, archive. Only
+  the mp4 is downloaded (`cloud_gifs/`); never download 1-min snapshot runs. nohup jobs were
   killed when the user's systemd manager stopped (2026-11-30); Linger is on since → launch with
   `systemd-run --user --unit=<name> --working-directory=$PWD bash -c '…'`.
   Thread scaling of the 3-D Feldbach setup: `outputs/logs/launch/scaling_feldbach.sh` → `outputs/logs/scaling_<host>.txt`
