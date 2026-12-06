@@ -273,6 +273,10 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    afternoon (τ scaled with u/U, U ≥ |u|, slightly less drag), direction ±3°, 2 m θ ±0.05 K, q_v ±0.06 g/kg. The
    area-mean wind never got calm enough (≥ 0.7 m/s at the first level, u* ≥ 0.08) for the old u* to fail badly; it may
    matter more locally in the 3-D runs (calm valley cells). Kept as default; all conclusions of fb9f stand.
+   **fb11 (launcher `outputs/logs/launch/fb11_server.sh`, 2026-12-06):** 3-D full days 05–17 UTC with the settled setup
+   (2019: RN 1.1, EF 0.6; 2014: EF 0.6; drag fix, fixed 2 m), mp4 + thinning + archive on the server; plus 2014 flat
+   BL-lid tests vs control fb10f_20140818_ef06: `box28` (w from the advection's ±28 km box), `nudgefix` (nudging at fixed
+   1.3→1.8 km, τ 1 h), `nudge30` (BL top + 100 m, τ 30 min), `advoff1k` (advection off up to BL top + 1 km).
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
    from WegenerNet (station T, q, wind, radiation, soil moisture) or a simple land-surface model — the plan from the start.
