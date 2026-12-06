@@ -168,8 +168,10 @@ Rules:
   in sub-saturated air at the next adjustment (fall streaks); ice at the ground → graupel_sfc
 - Killed runs (2026-11-30): SIGTERM → clean stop that still writes `profiles.npz` (also rewritten at every profile time);
   snapshots and profiles.npz carry `theta0`; `compare_feldbach_ara.base_theta` rebuilds θ₀ from the case for older runs.
-- `surface_layer.py` — M-O surface layer, optional cloud shading; 2 m diagnostic `diagnose_2m` (θ, q_v, T, RH at 2 m from the
-  first level and this step's u*, θ*, q*; stable z/L capped at 1; diagnostic only) → snapshots `sfc_theta2m`, `sfc_qv2m`,
+- `surface_layer.py` — M-O surface layer with prescribed SHF/LHF, optional cloud shading. `mo_solve` (2026-12-06): u*, L
+  from the fluxes + Beljaars convective gustiness, used for the stress (τ = ρu*²·u/U; `SFC_USTAR_LEGACY=True` = the old
+  u*, dimensionally wrong L, collapsed in light wind) and by the 2 m diagnostic `diagnose_2m` (θ, q_v, T, RH at 2 m;
+  unclipped ψ, stable z/L ≤ 1; diagnostic only; fixed 2026-12-06, 2 m values of runs from 2026-11-30 to 12-06 are wrong in light wind) → snapshots `sfc_theta2m`, `sfc_qv2m`,
   `sfc_t2m`, `sfc_rh2m`, `sfc_ustar`, `sfc_obukhov_L`, profiles.npz area means `theta2m_mean` … (runs from 2026-11-30)
 - `lateral_bc.py` — `LATERAL_BC = "fringe"`: inflow/outflow in x on the periodic grid. The last
   FRINGE_WIDTH is relaxed toward a copy of the strip upstream of RECYCLE_X ([0, RECYCLE_X) = homogeneous

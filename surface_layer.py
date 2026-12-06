@@ -163,29 +163,25 @@ def _psi_unclipped(zeta):
     return psi_m, psi_h
 
 
-def diagnose_2m(s, z1, theta1, qv1, u1, wth, wq, pi1, zi=1000.0, n_iter=30) -> None:
+def mo_solve(z1, theta1, qv1, u1, wth, wq, zi=1000.0, n_iter=30):
     """
-    Screen-level (2 m) diagnostic: θ, q_v, T and RH at Z_2M above the ground from the lowest model level (height z1
-    above the ground, θ1, q_v1, horizontal wind speed u1, Exner π1) and the prescribed surface fluxes
-    wth = w'θ' [K m/s, potential temperature, i.e. SHF/(ρ c_p π1)] and wq = w'q' [kg/kg m/s].
-    Own Monin–Obukhov solution (fixed point in u*, L), independent of the u* used for the surface stress:
-        U = sqrt(u1² + (w*)²), w* = (g/θ_v · w'θ_v' · zi)^(1/3) (Beljaars 1995 convective gustiness, zi = 1 km),
-        u* = κ U / [ln(z1/z0m) − ψ_m(z1/L) + ψ_m(z0m/L)],  L = −u*³ θ_v / (κ g w'θ_v'),
-        θ(2 m) = θ1 + w'θ'/(κ u*) · [ln(z1/2) − ψ_h(z1/L) + ψ_h(2/L)],  same for q_v,
-    ψ unclipped on the unstable side (free-convection limit finite), stable z/L ≤ 1.
-    2026-12-06: replaces the first version (2026-11-30), which used the stress u* — that collapses to ~κU/ln(z/z0)
-    in light wind (0.04 m/s at 0.5 m/s) and, with a dimensionally wrong L and ψ clipped at ±10, gave 2 m 5–30 K
-    above the first level on calm mornings.
-    Stored as s.sfc_2m (dict of (nx, ny) maps: theta2m, qv2m, t2m [K], rh2m [0–1], ustar [m/s], obukhov_L [m]);
-    diagnostic only, nothing is fed back.
+    Monin–Obukhov solution for prescribed surface fluxes (2026-12-06): u*, L and the effective wind U for the lowest
+    level (height z1 above the ground, θ1, q_v1, horizontal wind speed u1), kinematic fluxes wth = w'θ' [K m/s] and
+    wq = w'q' [kg/kg m/s]:
+        U = sqrt(u1² + w*² + 0.1²), w* = (g/θ_v · w'θ_v' · zi)^(1/3) (Beljaars 1995 convective gustiness, zi = 1 km),
+        u* = κ U / [ln(z1/z0m) − ψ_m(z1/L) + ψ_m(z0m/L)],  L = −u*³ θ_v / (κ g w'θ_v')  (w'θ_v' a kinematic flux),
+    fixed point with under-relaxation, ψ unclipped on the unstable side, stable z/L ≤ 1.
+    Replaces compute_friction_velocity for the stress (cfg.SFC_USTAR_LEGACY = False): that one iterates on a guessed
+    surface temperature with L = −u*³θ/(κ g θ*), θ* in K (dimensionally wrong, |L| too small by a factor u*) and has
+    no gustiness, so u* collapses in light wind (0.04 m/s at 0.5 m/s).
+    Returns u_star, L, U (arrays shaped like θ1).
     """
-    from microphysics import _q_sat
     shp = np.shape(theta1)
     z1 = np.broadcast_to(np.asarray(z1, float), shp)
     thv1 = theta1 * (1.0 + 0.61 * qv1)
     wthv = wth * (1.0 + 0.61 * qv1) + 0.61 * theta1 * wq
     wstar = np.cbrt(np.maximum(cfg.G / thv1 * wthv * zi, 0.0))
-    U = np.sqrt(np.asarray(u1, float)**2 + wstar**2 + 0.01)     # + 0.1 m/s floor
+    U = np.sqrt(np.asarray(u1, float)**2 + wstar**2 + 0.01)
     lnm = np.log(np.maximum(z1, 2 * Z0_M) / Z0_M)
     u_star = KAPPA * U / lnm
     L = np.full(shp, 1e6)
@@ -199,6 +195,45 @@ def diagnose_2m(s, z1, theta1, qv1, u1, wth, wq, pi1, zi=1000.0, n_iter=30) -> N
             u_star = u_new
             break
         u_star = 0.5 * (u_star + u_new)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        L = np.where(np.abs(wthv) < 1e-8, 1e6, -u_star**3 * thv1 / (KAPPA * cfg.G * wthv))
+    return u_star, L, U
+
+
+def _ustar(z1, theta1, qv1, u_lowest, v_lowest, shf_map, lhf_map, rho_sfc, pi1):
+    """u* for the surface stress, the effective wind U the stress is scaled with (τ = ρ u*² · u/U), and the
+    kinematic fluxes. cfg.SFC_USTAR_LEGACY = True gives the pre-2026-12-06 u* (compute_friction_velocity with a
+    guessed surface temperature) and U = |u| (+1e-6)."""
+    wth = shf_map / (rho_sfc * cfg.CP * pi1)
+    wq = lhf_map / (rho_sfc * cfg.LV)
+    speed = np.sqrt(u_lowest**2 + v_lowest**2)
+    if getattr(cfg, 'SFC_USTAR_LEGACY', False):
+        theta_surface = theta1 + shf_map / (rho_sfc * cfg.CP * 0.3) * np.log(z1 / Z0_H) / KAPPA
+        u_star, _, _ = compute_friction_velocity(u_lowest, v_lowest, z1, theta1, theta_surface)
+        return u_star, speed + 1e-6, wth, wq, speed
+    u_star, _, U = mo_solve(z1, theta1, qv1, speed, wth, wq)
+    return u_star, U, wth, wq, speed
+
+
+def diagnose_2m(s, z1, theta1, qv1, u1, wth, wq, pi1, zi=1000.0, n_iter=30) -> None:
+    """
+    Screen-level (2 m) diagnostic: θ, q_v, T and RH at Z_2M above the ground from the lowest model level (height z1
+    above the ground, θ1, q_v1, horizontal wind speed u1, Exner π1) and the prescribed surface fluxes
+    wth = w'θ' [K m/s, potential temperature, i.e. SHF/(ρ c_p π1)] and wq = w'q' [kg/kg m/s].
+    Monin–Obukhov solution of mo_solve (the same u* as the surface stress unless cfg.SFC_USTAR_LEGACY):
+        U = sqrt(u1² + (w*)²), w* = (g/θ_v · w'θ_v' · zi)^(1/3) (Beljaars 1995 convective gustiness, zi = 1 km),
+        u* = κ U / [ln(z1/z0m) − ψ_m(z1/L) + ψ_m(z0m/L)],  L = −u*³ θ_v / (κ g w'θ_v'),
+        θ(2 m) = θ1 + w'θ'/(κ u*) · [ln(z1/2) − ψ_h(z1/L) + ψ_h(2/L)],  same for q_v,
+    ψ unclipped on the unstable side (free-convection limit finite), stable z/L ≤ 1.
+    2026-12-06: replaces the first version (2026-11-30), which used the stress u* — that collapses to ~κU/ln(z/z0)
+    in light wind (0.04 m/s at 0.5 m/s) and, with a dimensionally wrong L and ψ clipped at ±10, gave 2 m 5–30 K
+    above the first level on calm mornings.
+    Stored as s.sfc_2m (dict of (nx, ny) maps: theta2m, qv2m, t2m [K], rh2m [0–1], ustar [m/s], obukhov_L [m]);
+    diagnostic only, nothing is fed back.
+    """
+    from microphysics import _q_sat
+    z1 = np.broadcast_to(np.asarray(z1, float), np.shape(theta1))
+    u_star, L, _ = mo_solve(z1, theta1, qv1, u1, wth, wq, zi=zi, n_iter=n_iter)
     _, ph1 = _psi_unclipped(z1 / L)
     _, ph2 = _psi_unclipped(Z_2M / L)
     shape = np.maximum(np.log(np.maximum(z1, Z_2M) / Z_2M) - ph1 + ph2, 0.0) / (KAPPA * u_star)
@@ -255,39 +290,16 @@ def apply_surface_layer(s, g, dt: float, shf_map: np.ndarray, lhf_map: np.ndarra
     # theta_lowest is already a perturbation, add background
     theta_abs_lowest = s.theta[:, :, k] + s.theta0[k]  # (nx, ny)
 
-    # Surface temperature from sensible heat flux
-    # SHF = ρ * cp * u* * θ*  →  θ* = SHF / (ρ * cp * u*)
-    # For now, assume surface is slightly warmer than lowest level
-    # Better: derive from specified SHF (done below)
+    # Heat and moisture fluxes are prescribed (w'θ' = SHF/(ρ c_p π), w'q' = LHF/(ρ L_v)); u* only sets the stress.
+    pi0_bot = s._pi0()[0, 0, k]
+    qv_lowest = s.qv[:, :, k].copy()
+    u_star, U_eff, wth, wq, speed = _ustar(z_lowest, theta_abs_lowest, qv_lowest, u_lowest, v_lowest,
+                                           shf_map, lhf_map, rho_sfc, pi0_bot)
 
-    # Compute friction velocity iteratively
-    # For heat flux: θ* = -w'θ' / u* = -SHF / (ρ * cp * u*)
-    # We'll use SHF to compute θ* after getting u*
-
-    # Initial guess for θ_surface based on SHF
-    # Assume moderate u* ~ 0.3 m/s for initial guess
-    u_star_guess = 0.3
-    theta_star_guess = shf_map / (rho_sfc * cfg.CP * u_star_guess)
-    theta_surface = theta_abs_lowest + theta_star_guess * np.log(z_lowest / Z0_H) / KAPPA
-
-    # Iteratively compute u*, L, θ*
-    u_star, L, theta_star = compute_friction_velocity(
-        u_lowest, v_lowest, z_lowest, theta_abs_lowest, theta_surface
-    )
-
-    # Refine θ_surface using computed u*
-    theta_star = shf_map / (rho_sfc * cfg.CP * u_star + 1e-6)
-    theta_surface = theta_abs_lowest + theta_star * np.log(z_lowest / Z0_H) / KAPPA
-
-    # Similarly for moisture
-    q_star = lhf_map / (rho_sfc * cfg.LV * u_star + 1e-6)
-
-    # Apply momentum flux (surface stress)
-    # τ = ρ * u*² in direction of wind
-    # du/dt = -τ_x / (ρ * Δz),  dv/dt = -τ_y / (ρ * Δz)
-    u_mag = np.sqrt(u_lowest**2 + v_lowest**2) + 1e-6
-    tau_x = rho_sfc * u_star**2 * (u_lowest / u_mag)  # (nx, ny)
-    tau_y = rho_sfc * u_star**2 * (v_lowest / u_mag)  # (nx, ny)
+    # Surface stress τ = ρ u*² along the wind, scaled with u/U (U ≥ |u| includes the convective gustiness: in calm
+    # convective air the drag stays C_d U u, linear in u, instead of reversing the wind)
+    tau_x = rho_sfc * u_star**2 * (u_lowest / U_eff)  # (nx, ny)
+    tau_y = rho_sfc * u_star**2 * (v_lowest / U_eff)  # (nx, ny)
 
     # Apply stress as tendency (not BC!)
     # On C-grid: u is on x-faces, v is on y-faces
@@ -313,16 +325,10 @@ def apply_surface_layer(s, g, dt: float, shf_map: np.ndarray, lhf_map: np.ndarra
     # Apply heat flux (already done via SHF in forcing.py, but keep consistent)
     # w'θ' = -u* * θ*  (sign convention: positive upward flux)
     # dθ/dt = -d(w'θ')/dz ≈ w'θ' / Δz at surface
-    pi0_bot = s._pi0()[0, 0, k]
-    diagnose_2m(s, z_lowest, theta_abs_lowest, s.qv[:, :, k].copy(), u_mag, shf_map / (rho_sfc * cfg.CP * pi0_bot),
-                lhf_map / (rho_sfc * cfg.LV), pi0_bot)
-    dtheta = u_star * theta_star * dt / (dz * pi0_bot)
-    s.theta[:, :, k] += dtheta
-
-    # Apply moisture flux
-    # w'q' = -u* * q*
-    dqv = u_star * q_star * dt / dz
-    s.qv[:, :, k] += dqv
+    diagnose_2m(s, z_lowest, theta_abs_lowest, qv_lowest, speed, wth, wq, pi0_bot)
+    s.theta[:, :, k] += wth * dt / dz
+    # Apply moisture flux w'q' = LHF/(ρ L_v)
+    s.qv[:, :, k] += wq * dt / dz
 
 
 def _apply_surface_layer_terrain(s, g, dt: float, shf_map: np.ndarray, lhf_map: np.ndarray) -> None:
@@ -345,17 +351,12 @@ def _apply_surface_layer_terrain(s, g, dt: float, shf_map: np.ndarray, lhf_map: 
     v_lowest = 0.5 * (s.v[:, :-1][I, J, kk] + s.v[:, 1:][I, J, kk])
     theta_abs_lowest = s.theta[I, J, kk] + s.theta0[kk]
 
-    u_star_guess = 0.3
-    theta_star_guess = shf_map / (rho_sfc * cfg.CP * u_star_guess)
-    theta_surface = theta_abs_lowest + theta_star_guess * np.log(z_lowest / Z0_H) / KAPPA
-    u_star, L, theta_star = compute_friction_velocity(
-        u_lowest, v_lowest, z_lowest, theta_abs_lowest, theta_surface)
-    theta_star = shf_map / (rho_sfc * cfg.CP * u_star + 1e-6)
-    q_star = lhf_map / (rho_sfc * cfg.LV * u_star + 1e-6)
-
-    u_mag = np.sqrt(u_lowest**2 + v_lowest**2) + 1e-6
-    tau_x = rho_sfc * u_star**2 * (u_lowest / u_mag)
-    tau_y = rho_sfc * u_star**2 * (v_lowest / u_mag)
+    pi0 = s._pi0()[0, 0]
+    qv_lowest = s.qv[I, J, kk]
+    u_star, U_eff, wth, wq, speed = _ustar(z_lowest, theta_abs_lowest, qv_lowest, u_lowest, v_lowest,
+                                           shf_map, lhf_map, rho_sfc, pi0[kk])
+    tau_x = rho_sfc * u_star**2 * (u_lowest / U_eff)
+    tau_y = rho_sfc * u_star**2 * (v_lowest / U_eff)
 
     open_x = getattr(cfg, 'BC_X', 'periodic') == 'open'
     open_y = getattr(cfg, 'BC_Y', 'periodic') == 'open'
@@ -383,8 +384,6 @@ def _apply_surface_layer_terrain(s, g, dt: float, shf_map: np.ndarray, lhf_map: 
     s.u[Iu, Ju, kx] -= dt * tx / (s.rho0[kx] * np.where(ax_f > 0, ax_f, 1.0) * g.dz_face[kx])
     s.v[Iv, Jv, ky] -= dt * ty / (s.rho0[ky] * np.where(ay_f > 0, ay_f, 1.0) * g.dz_face[ky])
 
-    pi0 = s._pi0()[0, 0]
-    diagnose_2m(s, z_lowest, theta_abs_lowest, s.qv[I, J, kk], u_mag, shf_map / (rho_sfc * cfg.CP * pi0[kk]),
-                lhf_map / (rho_sfc * cfg.LV), pi0[kk])
-    s.theta[I, J, kk] += u_star * theta_star * dt / (dz * pi0[kk])
-    s.qv[I, J, kk] += u_star * q_star * dt / dz
+    diagnose_2m(s, z_lowest, theta_abs_lowest, qv_lowest, speed, wth, wq, pi0[kk])
+    s.theta[I, J, kk] += wth * dt / dz
+    s.qv[I, J, kk] += wq * dt / dz

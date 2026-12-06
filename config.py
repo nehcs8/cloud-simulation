@@ -244,6 +244,8 @@ DYNAMIC_ENTR_W_SCALE: float = 5.0    # m/s, reference updraft velocity for scali
 ENABLE_COLD_POOL_HACK: bool = False  # Instant rain evaporation in sub-cloud layer (now redundant - rain sedimentation handles this properly)
 
 # ── Cloud-radiative feedback ───────────────────────────────────────────────────
+SFC_USTAR_LEGACY: bool = False  # True: pre-2026-12-06 stress u* (no gustiness, dimensionally wrong L → u* collapses in
+#                                 light wind); False: surface_layer.mo_solve with the prescribed fluxes + convective gustiness
 ENABLE_CLOUD_SHADING: bool = False  # reduce surface fluxes under clouds (Beer's law on LWP)
 CLOUD_EXTINCTION: float = 200.0  # m²/kg, strong
 MIN_TRANSMITTANCE: float = 0.1

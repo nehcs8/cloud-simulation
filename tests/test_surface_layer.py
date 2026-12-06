@@ -297,6 +297,28 @@ def test_diagnose_2m():
     return bool(ok)
 
 
+def test_mo_solve():
+    """
+    Stress u* from the prescribed fluxes (surface_layer.mo_solve, 2026-12-06): neutral = log law; daytime u* larger
+    than neutral; light convective wind keeps u* ~0.1–0.3 m/s (gustiness) where the legacy u* collapsed; the stress
+    stays linear in the wind (τ ∝ u*² u/U, U ≥ |u|).
+    """
+    from surface_layer import mo_solve
+    print("TEST 6: stress u* from the prescribed fluxes")
+    ok = True
+    th, q, z1, rho = np.full(1, 300.0), np.full(1, 0.01), 25.0, 1.15
+    us, L, U = mo_solve(z1, th, q, np.full(1, 8.0), np.zeros(1), np.zeros(1))
+    ok &= abs(us[0] - KAPPA * 8.0 / np.log(z1 / Z0_M)) < 1e-3   # 0.1 m/s floor in U
+    for u1 in (0.2, 1.0, 3.0, 8.0):
+        wth, wq = np.full(1, 200.0 / (rho * cfg.CP)), np.full(1, 300.0 / (rho * cfg.LV))
+        us, L, U = mo_solve(z1, th, q, np.full(1, u1), wth, wq)
+        neutral = KAPPA * u1 / np.log(z1 / Z0_M)
+        print(f"  |u| {u1:3.1f} m/s, SHF 200, LHF 300: u* {us[0]:.3f} (neutral {neutral:.3f}), U {U[0]:.2f}, L {L[0]:.1f} m")
+        ok &= us[0] >= neutral and U[0] >= u1 and L[0] < 0 and 0.05 < us[0] < 0.6
+    print(f"  {'PASS' if ok else 'FAIL'}")
+    return bool(ok)
+
+
 if __name__ == "__main__":
     print()
     print("╔" + "═" * 68 + "╗")
@@ -314,6 +336,7 @@ if __name__ == "__main__":
     results.append(("Friction velocity", test_friction_velocity()))
     results.append(("Neutral limit", test_neutral_limit()))
     results.append(("2 m diagnostic", test_diagnose_2m()))
+    results.append(("Stress u* (mo_solve)", test_mo_solve()))
     results.append(("Surface stress", test_surface_stress()))
 
     # Summary

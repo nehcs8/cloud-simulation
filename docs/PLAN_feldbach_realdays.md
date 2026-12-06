@@ -264,6 +264,11 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    with SHF+LHF ≈ WN Rn: the missing energy is not a surface-flux amount; the BL spreads it over too deep a layer (flat
    BLH ~1700 vs ARA ~1300 m) and/or WN 2 m sees moisture ARA lacks too (ARA 25 m is as dry as the model).
    → adopt FB_RN_FRAC 1.1, EF 0.6 for 2019-06-29; 2014 next: BL depth (subsidence/stability above the BL), not EF.
+   **Drag fix (2026-12-06, default from now on; `SFC_USTAR_LEGACY=True` restores the old u*):** the stress u* now comes
+   from `surface_layer.mo_solve` (prescribed fluxes, correct Obukhov length, Beljaars gustiness), the same solution as
+   the 2 m diagnostic; τ = ρu*²·u/U. Heat/moisture fluxes unchanged. Light convective wind: u* 0.15 instead of ~0.01 m/s;
+   8 m/s: 0.47 vs neutral 0.41. 1-h flat test at 3 m/s: winds differ by 0.01 m/s. **fb10f** (`outputs/logs/launch/
+   fb10f_server.sh`): the four fb9f runs with the fix, compared pairwise (WN table + `scripts/compare_runs_wind.py`).
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
    from WegenerNet (station T, q, wind, radiation, soil moisture) or a simple land-surface model — the plan from the start.
