@@ -269,6 +269,10 @@ is the weakest part of the forcing: the real Bowen ratio depends on soil moistur
    the 2 m diagnostic; τ = ρu*²·u/U. Heat/moisture fluxes unchanged. Light convective wind: u* 0.15 instead of ~0.01 m/s;
    8 m/s: 0.47 vs neutral 0.41. 1-h flat test at 3 m/s: winds differ by 0.01 m/s. **fb10f** (`outputs/logs/launch/
    fb10f_server.sh`): the four fb9f runs with the fix, compared pairwise (WN table + `scripts/compare_runs_wind.py`).
+   **fb10f results (2026-12-06):** the drag fix is nearly neutral in the flat runs: BL wind +0.1…+0.4 m/s in the
+   afternoon (τ scaled with u/U, U ≥ |u|, slightly less drag), direction ±3°, 2 m θ ±0.05 K, q_v ±0.06 g/kg. The
+   area-mean wind never got calm enough (≥ 0.7 m/s at the first level, u* ≥ 0.08) for the old u* to fail badly; it may
+   matter more locally in the 3-D runs (calm valley cells). Kept as default; all conclusions of fb9f stand.
    Thread scaling on the server: 3.19 s/step at 1 thread, 1.23× at 32 → run many jobs at 1–2 threads, not one wide job.
 3. Decide the stability correction once for all days (EF and stab are degenerate in BL means); make EF per day. Better than a guessed EF: surface fluxes
    from WegenerNet (station T, q, wind, radiation, soil moisture) or a simple land-surface model — the plan from the start.
